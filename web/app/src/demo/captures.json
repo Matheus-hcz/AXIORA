@@ -1,0 +1,851 @@
+[
+ {
+  "session": 1,
+  "payload": {
+   "schema_version": "1.0.0",
+   "assessment_id": null,
+   "client_capture_id": "523537b4-4fb9-5945-88fd-ded3c997c84d",
+   "captured_at": "2026-11-04T13:02:10Z",
+   "view_type": "frontal",
+   "protocol_version": "static-1.0",
+   "source": "synthetic_fixture",
+   "image": {
+    "width_px": 720,
+    "height_px": 1280,
+    "mirrored": false
+   },
+   "coordinate_space": "image_normalized_xy",
+   "detector": {
+    "name": "synthetic",
+    "model_variant": "fixture",
+    "model_version": "1.0.0",
+    "engine_version": "0.1.4"
+   },
+   "calibration": {
+    "method": "none",
+    "scale_cm_per_px": null,
+    "reference_length_cm": null,
+    "reference_length_px": null
+   },
+   "quality": {
+    "status": "accepted",
+    "frames_total": 1,
+    "frames_valid": 1,
+    "warnings": [
+     "UNCALIBRATED"
+    ]
+   },
+   "landmarks": {
+    "nose": {
+     "x": 0.5,
+     "y": 0.145,
+     "visibility": 0.95
+    },
+    "left_ear": {
+     "x": 0.552,
+     "y": 0.138,
+     "visibility": 0.95
+    },
+    "right_ear": {
+     "x": 0.448,
+     "y": 0.139,
+     "visibility": 0.95
+    },
+    "left_shoulder": {
+     "x": 0.672,
+     "y": 0.25,
+     "visibility": 0.95
+    },
+    "right_shoulder": {
+     "x": 0.33,
+     "y": 0.256,
+     "visibility": 0.95
+    },
+    "left_hip": {
+     "x": 0.612,
+     "y": 0.52,
+     "visibility": 0.95
+    },
+    "right_hip": {
+     "x": 0.398,
+     "y": 0.522,
+     "visibility": 0.95
+    },
+    "left_knee": {
+     "x": 0.618,
+     "y": 0.718,
+     "visibility": 0.95
+    },
+    "right_knee": {
+     "x": 0.39,
+     "y": 0.719,
+     "visibility": 0.95
+    },
+    "left_ankle": {
+     "x": 0.606,
+     "y": 0.912,
+     "visibility": 0.95
+    },
+    "right_ankle": {
+     "x": 0.402,
+     "y": 0.913,
+     "visibility": 0.95
+    }
+   },
+   "metrics": [
+    {
+     "id": "shoulder_tilt",
+     "side": "none",
+     "value": 1.79,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "shoulder_height_difference",
+     "side": "none",
+     "value": null,
+     "unit": "cm",
+     "status": "unavailable",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": "UNCALIBRATED",
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "hip_line_tilt",
+     "side": "none",
+     "value": 0.95,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "hip_height_difference",
+     "side": "none",
+     "value": null,
+     "unit": "cm",
+     "status": "unavailable",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": "UNCALIBRATED",
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "trunk_lateral_tilt",
+     "side": "none",
+     "value": -0.48,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "shoulder_ankle_offset",
+     "side": "none",
+     "value": null,
+     "unit": "cm",
+     "status": "unavailable",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": "UNCALIBRATED",
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "knee_projected_angle",
+     "side": "left",
+     "value": 177.03,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "knee_projected_angle",
+     "side": "right",
+     "value": 176.7,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    }
+   ]
+  }
+ },
+ {
+  "session": 1,
+  "payload": {
+   "schema_version": "1.0.0",
+   "assessment_id": null,
+   "client_capture_id": "5271f8c8-3efa-5123-86a8-f7ac0c6607fa",
+   "captured_at": "2026-11-04T13:06:42Z",
+   "view_type": "lateral_right",
+   "protocol_version": "static-1.0",
+   "source": "synthetic_fixture",
+   "image": {
+    "width_px": 720,
+    "height_px": 1280,
+    "mirrored": false
+   },
+   "coordinate_space": "image_normalized_xy",
+   "detector": {
+    "name": "synthetic",
+    "model_variant": "fixture",
+    "model_version": "1.0.0",
+    "engine_version": "0.1.4"
+   },
+   "calibration": {
+    "method": "none",
+    "scale_cm_per_px": null,
+    "reference_length_cm": null,
+    "reference_length_px": null
+   },
+   "quality": {
+    "status": "accepted",
+    "frames_total": 1,
+    "frames_valid": 1,
+    "warnings": [
+     "UNCALIBRATED"
+    ]
+   },
+   "landmarks": {
+    "right_ear": {
+     "x": 0.56,
+     "y": 0.142,
+     "visibility": 0.95
+    },
+    "right_shoulder": {
+     "x": 0.498,
+     "y": 0.252,
+     "visibility": 0.95
+    },
+    "right_hip": {
+     "x": 0.492,
+     "y": 0.522,
+     "visibility": 0.95
+    },
+    "right_knee": {
+     "x": 0.508,
+     "y": 0.718,
+     "visibility": 0.95
+    },
+    "right_ankle": {
+     "x": 0.482,
+     "y": 0.912,
+     "visibility": 0.95
+    }
+   },
+   "metrics": [
+    {
+     "id": "head_shoulder_angle",
+     "side": "right",
+     "value": 72.41,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "head_shoulder_offset",
+     "side": "right",
+     "value": null,
+     "unit": "cm",
+     "status": "unavailable",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": "UNCALIBRATED",
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "trunk_sagittal_tilt",
+     "side": "right",
+     "value": 0.72,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    }
+   ]
+  }
+ },
+ {
+  "session": 2,
+  "payload": {
+   "schema_version": "1.0.0",
+   "assessment_id": null,
+   "client_capture_id": "95854787-a3c8-53a1-bebb-e0f294e28632",
+   "captured_at": "2026-11-18T13:10:05Z",
+   "view_type": "frontal",
+   "protocol_version": "static-1.0",
+   "source": "synthetic_fixture",
+   "image": {
+    "width_px": 720,
+    "height_px": 1280,
+    "mirrored": false
+   },
+   "coordinate_space": "image_normalized_xy",
+   "detector": {
+    "name": "synthetic",
+    "model_variant": "fixture",
+    "model_version": "1.0.0",
+    "engine_version": "0.1.4"
+   },
+   "calibration": {
+    "method": "reference_object",
+    "scale_cm_per_px": 0.16,
+    "reference_length_cm": 40.0,
+    "reference_length_px": 250.0
+   },
+   "quality": {
+    "status": "accepted",
+    "frames_total": 1,
+    "frames_valid": 1,
+    "warnings": []
+   },
+   "landmarks": {
+    "nose": {
+     "x": 0.5,
+     "y": 0.145,
+     "visibility": 0.95
+    },
+    "left_ear": {
+     "x": 0.552,
+     "y": 0.138,
+     "visibility": 0.95
+    },
+    "right_ear": {
+     "x": 0.448,
+     "y": 0.139,
+     "visibility": 0.95
+    },
+    "left_shoulder": {
+     "x": 0.674,
+     "y": 0.2505,
+     "visibility": 0.95
+    },
+    "right_shoulder": {
+     "x": 0.332,
+     "y": 0.2535,
+     "visibility": 0.95
+    },
+    "left_hip": {
+     "x": 0.612,
+     "y": 0.52,
+     "visibility": 0.95
+    },
+    "right_hip": {
+     "x": 0.398,
+     "y": 0.522,
+     "visibility": 0.95
+    },
+    "left_knee": {
+     "x": 0.618,
+     "y": 0.718,
+     "visibility": 0.95
+    },
+    "right_knee": {
+     "x": 0.39,
+     "y": 0.719,
+     "visibility": 0.95
+    },
+    "left_ankle": {
+     "x": 0.606,
+     "y": 0.912,
+     "visibility": 0.95
+    },
+    "right_ankle": {
+     "x": 0.402,
+     "y": 0.913,
+     "visibility": 0.95
+    }
+   },
+   "metrics": [
+    {
+     "id": "shoulder_tilt",
+     "side": "none",
+     "value": 0.89,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "shoulder_height_difference",
+     "side": "none",
+     "value": 0.61,
+     "unit": "cm",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "hip_line_tilt",
+     "side": "none",
+     "value": 0.95,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "hip_height_difference",
+     "side": "none",
+     "value": 0.41,
+     "unit": "cm",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "trunk_lateral_tilt",
+     "side": "none",
+     "value": -0.24,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "shoulder_ankle_offset",
+     "side": "none",
+     "value": -0.12,
+     "unit": "cm",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "knee_projected_angle",
+     "side": "left",
+     "value": 177.03,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "knee_projected_angle",
+     "side": "right",
+     "value": 176.7,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    }
+   ]
+  }
+ },
+ {
+  "session": 2,
+  "payload": {
+   "schema_version": "1.0.0",
+   "assessment_id": null,
+   "client_capture_id": "607aad5d-7577-5c62-a070-2993e354809b",
+   "captured_at": "2026-11-18T13:14:31Z",
+   "view_type": "lateral_right",
+   "protocol_version": "static-1.0",
+   "source": "synthetic_fixture",
+   "image": {
+    "width_px": 720,
+    "height_px": 1280,
+    "mirrored": false
+   },
+   "coordinate_space": "image_normalized_xy",
+   "detector": {
+    "name": "synthetic",
+    "model_variant": "fixture",
+    "model_version": "1.0.0",
+    "engine_version": "0.1.4"
+   },
+   "calibration": {
+    "method": "reference_object",
+    "scale_cm_per_px": 0.16,
+    "reference_length_cm": 40.0,
+    "reference_length_px": 250.0
+   },
+   "quality": {
+    "status": "accepted",
+    "frames_total": 1,
+    "frames_valid": 1,
+    "warnings": []
+   },
+   "landmarks": {
+    "right_ear": {
+     "x": 0.551,
+     "y": 0.142,
+     "visibility": 0.95
+    },
+    "right_shoulder": {
+     "x": 0.498,
+     "y": 0.252,
+     "visibility": 0.95
+    },
+    "right_hip": {
+     "x": 0.492,
+     "y": 0.522,
+     "visibility": 0.95
+    },
+    "right_knee": {
+     "x": 0.508,
+     "y": 0.718,
+     "visibility": 0.95
+    },
+    "right_ankle": {
+     "x": 0.482,
+     "y": 0.912,
+     "visibility": 0.95
+    }
+   },
+   "metrics": [
+    {
+     "id": "head_shoulder_angle",
+     "side": "right",
+     "value": 74.84,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "head_shoulder_offset",
+     "side": "right",
+     "value": 6.11,
+     "unit": "cm",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "trunk_sagittal_tilt",
+     "side": "right",
+     "value": 0.72,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    }
+   ]
+  }
+ },
+ {
+  "session": 3,
+  "payload": {
+   "schema_version": "1.0.0",
+   "assessment_id": null,
+   "client_capture_id": "a1cb20fa-7534-5834-a700-d3a478bcd615",
+   "captured_at": "2026-12-02T12:58:47Z",
+   "view_type": "frontal",
+   "protocol_version": "static-1.0",
+   "source": "synthetic_fixture",
+   "image": {
+    "width_px": 720,
+    "height_px": 1280,
+    "mirrored": false
+   },
+   "coordinate_space": "image_normalized_xy",
+   "detector": {
+    "name": "synthetic",
+    "model_variant": "fixture",
+    "model_version": "1.0.0",
+    "engine_version": "0.1.4"
+   },
+   "calibration": {
+    "method": "reference_object",
+    "scale_cm_per_px": 0.16,
+    "reference_length_cm": 40.0,
+    "reference_length_px": 250.0
+   },
+   "quality": {
+    "status": "accepted",
+    "frames_total": 1,
+    "frames_valid": 1,
+    "warnings": [
+     "LOW_VISIBILITY"
+    ]
+   },
+   "landmarks": {
+    "nose": {
+     "x": 0.5,
+     "y": 0.145,
+     "visibility": 0.95
+    },
+    "left_ear": {
+     "x": 0.552,
+     "y": 0.138,
+     "visibility": 0.95
+    },
+    "right_ear": {
+     "x": 0.448,
+     "y": 0.139,
+     "visibility": 0.95
+    },
+    "left_shoulder": {
+     "x": 0.672,
+     "y": 0.25,
+     "visibility": 0.95
+    },
+    "right_shoulder": {
+     "x": 0.331,
+     "y": 0.2525,
+     "visibility": 0.95
+    },
+    "left_hip": {
+     "x": 0.613,
+     "y": 0.5205,
+     "visibility": 0.95
+    },
+    "right_hip": {
+     "x": 0.398,
+     "y": 0.522,
+     "visibility": 0.95
+    },
+    "left_knee": {
+     "x": 0.618,
+     "y": 0.718,
+     "visibility": 0.95
+    },
+    "right_knee": {
+     "x": 0.39,
+     "y": 0.719,
+     "visibility": 0.95
+    },
+    "left_ankle": {
+     "x": 0.606,
+     "y": 0.912,
+     "visibility": 0.95
+    },
+    "right_ankle": {
+     "x": 0.402,
+     "y": 0.913,
+     "visibility": 0.62
+    }
+   },
+   "metrics": [
+    {
+     "id": "shoulder_tilt",
+     "side": "none",
+     "value": 0.75,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "shoulder_height_difference",
+     "side": "none",
+     "value": 0.51,
+     "unit": "cm",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "hip_line_tilt",
+     "side": "none",
+     "value": 0.71,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "hip_height_difference",
+     "side": "none",
+     "value": 0.31,
+     "unit": "cm",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "trunk_lateral_tilt",
+     "side": "none",
+     "value": -0.48,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "shoulder_ankle_offset",
+     "side": "none",
+     "value": -0.29,
+     "unit": "cm",
+     "status": "low_quality",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": "LOW_VISIBILITY",
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "knee_projected_angle",
+     "side": "left",
+     "value": 177.19,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "knee_projected_angle",
+     "side": "right",
+     "value": 176.7,
+     "unit": "deg",
+     "status": "low_quality",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": "LOW_VISIBILITY",
+     "method_version": "1.0.0"
+    }
+   ]
+  }
+ },
+ {
+  "session": 3,
+  "payload": {
+   "schema_version": "1.0.0",
+   "assessment_id": null,
+   "client_capture_id": "169b1837-add9-5bce-81ec-88ce7576398f",
+   "captured_at": "2026-12-02T13:03:20Z",
+   "view_type": "lateral_right",
+   "protocol_version": "static-1.0",
+   "source": "synthetic_fixture",
+   "image": {
+    "width_px": 720,
+    "height_px": 1280,
+    "mirrored": false
+   },
+   "coordinate_space": "image_normalized_xy",
+   "detector": {
+    "name": "synthetic",
+    "model_variant": "fixture",
+    "model_version": "1.0.0",
+    "engine_version": "0.1.4"
+   },
+   "calibration": {
+    "method": "reference_object",
+    "scale_cm_per_px": 0.16,
+    "reference_length_cm": 40.0,
+    "reference_length_px": 250.0
+   },
+   "quality": {
+    "status": "accepted",
+    "frames_total": 1,
+    "frames_valid": 1,
+    "warnings": []
+   },
+   "landmarks": {
+    "right_ear": {
+     "x": 0.546,
+     "y": 0.142,
+     "visibility": 0.95
+    },
+    "right_shoulder": {
+     "x": 0.5,
+     "y": 0.252,
+     "visibility": 0.95
+    },
+    "right_hip": {
+     "x": 0.492,
+     "y": 0.522,
+     "visibility": 0.95
+    },
+    "right_knee": {
+     "x": 0.508,
+     "y": 0.718,
+     "visibility": 0.95
+    },
+    "right_ankle": {
+     "x": 0.482,
+     "y": 0.912,
+     "visibility": 0.95
+    }
+   },
+   "metrics": [
+    {
+     "id": "head_shoulder_angle",
+     "side": "right",
+     "value": 76.76,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "head_shoulder_offset",
+     "side": "right",
+     "value": 5.3,
+     "unit": "cm",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    },
+    {
+     "id": "trunk_sagittal_tilt",
+     "side": "right",
+     "value": 0.95,
+     "unit": "deg",
+     "status": "valid",
+     "temporal_sd": null,
+     "estimated_error": null,
+     "reason": null,
+     "method_version": "1.0.0"
+    }
+   ]
+  }
+ }
+]

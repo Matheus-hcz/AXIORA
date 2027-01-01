@@ -14,12 +14,15 @@ Open-source, local-first markerless human pose measurement and biomechanics rese
 
 > **Research prototype.** Not a diagnostic medical device.
 
+![AXIORA home page, with synthetic data](docs/images/site.png)
+
 ## Repository status (v0.1 foundation)
 
 - `docs/` — Scientific foundation (`references.md` with 46 studies + BibTeX), normative `metric-catalog.md`, GRRAS-aligned `validation-protocol.md`, and `limitations.md`.
 - `contracts/` — Draft 2020-12 JSON Schema (`assessment-view.v1.schema.json`) and validated synthetic fixtures.
 - `analyzer-local/` — Python package (`posturalab`) with pure geometry engine (`PL-06`), 1€ Filter and static window aggregator (`PL-07`), MediaPipe Tasks adapter (`PL-05`), `pyproject.toml`, and passing unit/contract tests.
 - `web/demo/index.html` — Zero-login matte dark interactive demo (`PL-03` / `PL-12`) with live SVG skeleton, calibration toggle, and JSON/CSV export.
+- `web/app/` — Web platform (React + Supabase): accounts, import, skeleton viewer, comparison, history, CSV/JSON/PDF export and account deletion. See [`docs/deploy.md`](docs/deploy.md) to run it locally or publish it.
 - `supabase/migrations/` — Initial Postgres schema with strict RLS, zero `anon` access, immutable `assessment_views`, idempotency, and server-side payload guards (`PL-09` / `PL-10`).
 - `.github/workflows/python-ci.yml` — Automated Ruff + unit/contract CI workflow.
 

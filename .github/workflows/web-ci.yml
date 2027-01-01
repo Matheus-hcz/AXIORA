@@ -2,12 +2,13 @@ name: Web CI
 
 on:
   push:
-    paths:
-      - 'web/app/**'
-      - '.github/workflows/web-ci.yml'
+    branches: [main]
   pull_request:
     paths:
       - 'web/app/**'
+      - 'contracts/**'
+      - 'supabase/**'
+      - 'vercel.json'
       - '.github/workflows/web-ci.yml'
 
 jobs:
@@ -21,7 +22,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install dependencies
-        run: npm install
+          cache: npm
+          cache-dependency-path: web/app/package-lock.json
+      - run: npm ci
+      - name: Unit tests
+        run: npm test
       - name: Type-check and build
         run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/app/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Start local Supabase
+        working-directory: .
+        run: npx --yes supabase@3.8.0 start -x studio,postgres-meta > /dev/null
+      - name: Build against local Supabase
+        working-directory: .
+        run: |
+          key="$(npx --yes supabase@3.8.0 status -o env | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p')"
+          test -n "$key"
+          VITE_SUPABASE_URL=http://127.0.0.1:54321 VITE_SUPABASE_PUBLISHABLE_KEY="$key" npm run build --prefix web/app
+      - name: Browser tests
+        run: npm run e2e
