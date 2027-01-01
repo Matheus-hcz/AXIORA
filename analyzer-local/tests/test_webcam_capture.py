@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from unittest import mock
 
+from posturalab.capture.preview import framing_problem
 from posturalab.capture.sources import capture_webcam_frames
 from posturalab.cli import main
 from posturalab.detectors.mediapipe_adapter import (
@@ -44,6 +45,11 @@ def _metric(payload, metric_id):
 
 def _ear_at(x):
     return {**LATERAL, "right_ear": Landmark(x, 0.18, 0.94)}
+
+
+def _camera(count):
+    """Câmera falsa a 10 frames por segundo."""
+    yield from ((i * 100, None, 1280, 720) for i in range(count))
 
 
 class TestWindowQuality(unittest.TestCase):
@@ -111,9 +117,9 @@ class TestWebcamCommand(unittest.TestCase):
         for name in ("pose.task", "person.tflite"):
             (self.dir / name).touch()
 
-    def _run(self, *extra, landmarks=None, people=1, source=None):
+    def _run(self, *extra, landmarks=None, people=1, source=None, window=None):
         """Roda a CLI com câmera e modelos falsos; devolve (código, stderr)."""
-        source = source or mock.Mock(return_value=[(i * 100, None, 1280, 720) for i in range(50)])
+        source = source or mock.Mock(side_effect=lambda **_: _camera(50))
         pose, person = mock.Mock(), mock.Mock()
         pose.estimate.side_effect = lambda _, ts: _frame(ts // 100, landmarks, None)
         person.count.return_value = people
@@ -122,6 +128,8 @@ class TestWebcamCommand(unittest.TestCase):
         err = io.StringIO()
         with (
             mock.patch("posturalab.cli.capture_webcam_frames", source),
+            mock.patch("posturalab.capture.preview.has_display", return_value=window is not None),
+            mock.patch("posturalab.capture.preview.Preview", return_value=window),
             mock.patch(f"{ADAPTER}.MediaPipePoseAdapter", return_value=pose),
             mock.patch(f"{ADAPTER}.MediaPipePersonDetector", return_value=person),
             contextlib.redirect_stdout(io.StringIO()),
@@ -137,6 +145,27 @@ class TestWebcamCommand(unittest.TestCase):
         self.assertEqual(data["source"], "webcam")
         self.assertEqual(data["quality"]["frames_total"], 40)
         self.assertEqual(_metric(data, "head_shoulder_angle")["temporal_sd"], 0)
+
+    def test_countdown_frames_are_not_measured(self) -> None:
+        source = mock.Mock(side_effect=lambda **_: _camera(70))
+        window = mock.Mock()
+        window.show.return_value = True
+        code, _ = self._run("--delay", "2", source=source, window=window)
+        self.assertEqual(code, 0)
+        self.assertEqual(source.call_args.kwargs["duration_s"], 7)
+        quality = json.loads(self.out.read_text(encoding="utf-8"))["quality"]
+        self.assertEqual(quality["frames_total"], 40)  # 7 s, menos 2 s de contagem e 1 s de acomodação
+        countdown = [call.args[2] for call in window.show.call_args_list]
+        self.assertEqual(countdown, [2] * 10 + [1] * 10 + [0] * 50)
+        window.close.assert_called_once()
+
+    def test_closing_the_preview_cancels(self) -> None:
+        window = mock.Mock()
+        window.show.return_value = False
+        code, _ = self._run(window=window)
+        self.assertEqual(code, 130)
+        self.assertFalse(self.out.exists())
+        window.close.assert_called_once()
 
     def test_second_person_saves_nothing(self) -> None:
         code, err = self._run(people=2)
@@ -157,6 +186,30 @@ class TestWebcamCommand(unittest.TestCase):
         code, err = self._run("--model", str(self.dir / "nao-existe.task"))
         self.assertEqual((code, "não encontrado" in err), (2, True))
         self.assertFalse(self.out.exists())
+
+
+class TestFramingProblem(unittest.TestCase):
+    def problem(self, landmarks, people=1, view="lateral_right", mirrored=False):
+        return framing_problem(_frame(0, landmarks, people), view, mirrored)
+
+    def test_good_framing(self) -> None:
+        self.assertIsNone(self.problem(LATERAL))
+
+    def test_names_what_is_missing(self) -> None:
+        cut = {**LATERAL, "right_ankle": Landmark(0.48, 1.02, 0.9)}
+        self.assertEqual(self.problem(cut), "Falta aparecer: tornozelo direito")
+        hidden = {**cut, "right_ear": Landmark(0.5, 0.2, 0.3), "right_knee": Landmark(0.5, 0.7, 0.3)}
+        self.assertEqual(self.problem(hidden), "Falta aparecer: orelha direita, joelho direito e mais 1")
+
+    def test_people_and_side(self) -> None:
+        self.assertIn("Nenhuma", self.problem({}))
+        self.assertIn("Mais de uma", self.problem(LATERAL, people=2))
+        turned = {name: Landmark(1 - p.x, p.y, p.visibility) for name, p in LATERAL.items()}
+        self.assertIn("outro lado", self.problem(turned))
+
+    def test_mirrored_camera_uses_anatomical_sides(self) -> None:
+        seen = {n.replace("right", "left"): Landmark(1 - p.x, p.y, p.visibility) for n, p in LATERAL.items()}
+        self.assertIsNone(self.problem(seen, mirrored=True))
 
 
 class TestWebcamSource(unittest.TestCase):

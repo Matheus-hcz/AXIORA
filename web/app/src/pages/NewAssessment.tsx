@@ -82,7 +82,7 @@ export default function NewAssessment() {
           <ul className="ticks">
             <li>Câmera parada, na altura do quadril, com o corpo inteiro no quadro.</li>
             <li>Uma pessoa só, com boa luz e roupa justa.</li>
-            <li>Fique parado até o fim; a contagem dá tempo de se posicionar.</li>
+            <li>A janela mostra a câmera e avisa o que falta no quadro. Depois da contagem, fique parado até o fim.</li>
           </ul>
           <div className="segmented" role="group" aria-label="Vista da captura">
             {VIEWS.map((v) => (

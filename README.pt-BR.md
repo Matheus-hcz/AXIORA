@@ -30,6 +30,8 @@ python -m pip install -e ".[dev]"
 posturalab capture --synthetic --view frontal --out local-output/exemplo.json
 ```
 
+No Windows (PowerShell), troque a segunda e a terceira linha por `py -m venv .venv` e `.venv\Scripts\Activate.ps1`.
+
 Para usar a webcam:
 
 ```bash
@@ -37,6 +39,8 @@ python -m pip install -e ".[mediapipe]"
 posturalab models                                             # baixa os modelos, só na primeira vez
 posturalab capture --webcam --view frontal --delay 10
 ```
+
+Uma janela mostra a câmera e o esqueleto, e avisa o que falta no quadro. Esc cancela.
 
 Para medir também em centímetros, deixe uma régua ou bastão de pelo menos 40 cm ao lado da pessoa, **à mesma distância
 da câmera**, e acrescente o tamanho: `--reference-cm 100`. No fim, clique nas duas pontas do objeto. A precisão dessa
