@@ -17,15 +17,15 @@
 | `PL-06` | Normalização e motor geométrico | A | **Concluída** (`metrics_engine.py`, 7/7 testes) | Apenas manter verde na CI |
 | `PL-07` | Protocolo e agregação estática + 1€ Filter | A | **Concluída** (`filtering_and_aggregation.py`, 6/6 testes) | Comparar mediana de coordenadas vs mediana de ângulos em vídeo real |
 | `PL-08` | Calibração física (Modo B) e altura (Modo C) | A | **Código pronto** (`scale_calibration.py`, testes verdes) | Integrar com UI de clique em imagem real (`PL-04`) |
-| `PL-09` | Migrações e Auth Supabase | B | **SQL pronto** (`20270101000000_init_posturalab.sql`) | Rodar `supabase start && supabase db reset` em Docker local |
-| `PL-10` | RLS e validação servidor | B | **Políticas + smoke test SQL prontos** (`supabase/tests/rls_smoke_test.sql`) | Rodar contra Supabase local |
+| `PL-09` | Migrações e Auth Supabase | B | **Concluída** (testada no Supabase local, Postgres 17) | Aplicar no projeto hospedado (`docs/deploy.md`) |
+| `PL-10` | RLS e validação servidor | B | **Concluída** (`supabase/tests/run.sh`) | Manter verde na CI |
 | `PL-11` | Exportador e validador Python (JSON) | A | **Concluída** (`cli.py`: `validate` + `capture --synthetic/--image/--webcam`) | Manter verde na CI |
-| `PL-12` | Dashboard e visualização SVG | B | Protótipo na demo | Evoluir para `/app/assessments/:id` lendo dados reais da conta |
+| `PL-12` | Dashboard e visualização SVG | B | **Concluída** (`/app`, `/app/assessments/:id`) | Revisar com capturas reais |
 | `PL-13` | Uploader autenticado (CLI → Supabase) | A | Pendente | Login interativo sem senha em argumento; reenvio idempotente por `client_capture_id` |
-| `PL-14` | Fluxo de avaliação e histórico | B | Pendente | Criar `/app/assessments/new` e `/app` |
-| `PL-15` | Comparador compatível | Ambos | **Lógica pronta** (`comparator.py`, testes verdes) | Conectar à UI `/app` quando React/Supabase subir |
-| `PL-16` | Exportação JSON/CSV/PDF e exclusão | B | JSON/CSV prontos na demo | Adicionar relatório PDF descritivo no browser e exclusão em cascata |
-| `PL-17` | Integração E2E (CLI → Supabase → Web) | Ambos | Pendente | Testar fluxo completo com 2 usuários isolados |
+| `PL-14` | Fluxo de avaliação e histórico | B | **Concluída** (`/app/assessments/new`, `/app/history`) | Revisar com capturas reais |
+| `PL-15` | Comparador compatível | Ambos | **Concluída** (`comparator.py` e `/app/compare`) | Manter as duas versões iguais |
+| `PL-16` | Exportação JSON/CSV/PDF e exclusão | B | **Concluída** (inclui exclusão da conta) | Manter verde na CI |
+| `PL-17` | Integração E2E (CLI → Supabase → Web) | Ambos | **Web → Supabase pronto**, com duas contas isoladas (`web/app/e2e`) | Incluir o envio pela CLI quando o `PL-13` existir |
 | `PL-18` | Protocolo experimental (`V1`–`V4`) | A | **Protocolo + script c/ IC 95% prontos** (Zou 2013 + McGraw & Wong 1996) | Coletar piloto real, gerar com `repeatability_report.py` e publicar só os agregados em `benchmarks/results/` |
 | `PL-19` | Revisão de segurança, privacidade e a11y | Ambos | **Checklist pronto** (`docs/security-and-lgpd-checklist.md`) | Revisar e marcar itens antes do deploy |
 | `PL-20` | README final, vídeo e release `v1.0` | Ambos | `README.md` v0.1 pronto | Gravar vídeo de 60–120 s (dados sintéticos ou próprios autorizados) e criar tag |

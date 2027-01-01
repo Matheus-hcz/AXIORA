@@ -129,4 +129,38 @@ reset role;
 select pg_temp.expect_rows('cascata', 0,
   $$select * from public.assessment_views where assessment_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'$$);
 
+-- 5. Exclusão da própria conta ---------------------------------------------------
+create function pg_temp.login(uid text, age_seconds int) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claim.sub', uid, true);
+  perform set_config('request.jwt.claims', jsonb_build_object(
+    'sub', uid, 'role', 'authenticated',
+    'amr', jsonb_build_array(jsonb_build_object(
+      'method', 'password', 'timestamp', floor(extract(epoch from now())) - age_seconds))
+  )::text, true);
+end $$;
+
+insert into public.assessments (user_id, label) values
+  ('11111111-1111-1111-1111-111111111111', 'De A'),
+  ('22222222-2222-2222-2222-222222222222', 'De B');
+
+set local role anon;
+select pg_temp.expect_error('anônimo exclui conta', '42501', 'select public.delete_own_account()');
+reset role;
+
+set local role authenticated;
+select pg_temp.expect_error('sem horário de login', '42501', 'select public.delete_own_account()');
+select pg_temp.login('11111111-1111-1111-1111-111111111111', 3600);
+select pg_temp.expect_error('login antigo', '42501', 'select public.delete_own_account()');
+select pg_temp.login('11111111-1111-1111-1111-111111111111', 5);
+select public.delete_own_account();
+reset role;
+
+select pg_temp.expect_rows('A some do login', 0,
+  $$select * from auth.users where id = '11111111-1111-1111-1111-111111111111'$$);
+select pg_temp.expect_rows('dados de A somem', 0,
+  $$select * from public.assessments where user_id = '11111111-1111-1111-1111-111111111111'$$);
+select pg_temp.expect_rows('B continua', 1,
+  $$select * from public.assessments where user_id = '22222222-2222-2222-2222-222222222222'$$);
+
 rollback;

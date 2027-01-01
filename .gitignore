@@ -20,3 +20,10 @@ local-output/
 *.png
 !docs/**/*.png
 .DS_Store
+node_modules/
+dist/
+test-results/
+playwright-report/
+supabase/.temp/
+supabase/.branches/
+!brand/logo/*.jpg
