@@ -23,15 +23,16 @@ Nenhuma mídia é gravada ou enviada. Códigos de saída de `capture`: 0 aceita;
 from __future__ import annotations
 
 import argparse
+import contextlib
 import getpass
 import glob
 import json
+import math
 import os
 import pathlib
 import sys
-import time
 import uuid
-from collections.abc import Iterable, Sequence
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -196,10 +197,48 @@ def _print_summary(payload: dict[str, Any]) -> None:
         print(f"  {metric['id']}{side}: {metric['value']:.2f} {metric['unit']}{sd}{note}")
 
 
-def _countdown(seconds: int) -> None:
-    for remaining in range(seconds, 0, -1):
-        print(f"Posicione-se: {remaining}...", flush=True)
-        time.sleep(1)
+def _open_preview(args: argparse.Namespace) -> Any:
+    from posturalab.capture import preview
+
+    if args.no_preview or not preview.has_display():
+        return None
+    try:
+        return preview.Preview(args.view, args.mirrored)
+    except RuntimeError as exc:
+        print(f"Sem prévia: {exc}", file=sys.stderr)
+        return None
+
+
+def _measure_webcam(args: argparse.Namespace, estimate: Any) -> tuple[list[Any], Any]:
+    """Conta o tempo e mede com a câmera já aberta. Devolve os frames medidos e a última imagem."""
+    window = _open_preview(args)
+    frames: list[Any] = []
+    last_rgb = None
+    announced = None
+    try:
+        # `mirrored` descreve a imagem recebida; não inverter de novo aqui.
+        source = capture_webcam_frames(
+            camera_index=args.camera_index, duration_s=args.delay + args.duration
+        )
+        with contextlib.closing(source):
+            for timestamp_ms, rgb, _, _ in source:
+                left = max(0, math.ceil(args.delay - timestamp_ms / 1000))
+                if left != announced:
+                    announced = left
+                    print(f"Posicione-se: {left}..." if left else "\aCapturando: fique parado.", flush=True)
+                if left and window is None:
+                    continue
+                frame = estimate(rgb, timestamp_ms)
+                if not left:
+                    frames.append(frame)
+                    last_rgb = rgb
+                if window is not None and not window.show(rgb, frame, left):
+                    raise KeyboardInterrupt
+    finally:
+        if window is not None:
+            window.close()
+    print("\aCaptura encerrada.", flush=True)
+    return frames, last_rgb
 
 
 def _calibrate(args: argparse.Namespace, frame_rgb: Any) -> scale_calibration.CalibrationOutput:
@@ -242,23 +281,15 @@ def _capture_real(args: argparse.Namespace) -> dict[str, Any]:
     try:
         pose.load()
         people.load()
-        source: Iterable[tuple[int, Any, int, int]]
+
+        def estimate(rgb: Any, timestamp_ms: int) -> Any:
+            return replace(pose.estimate(rgb, timestamp_ms), person_count=people.count(rgb))
+
         if args.webcam:
-            _countdown(args.delay)
-            print("\aCapturando: fique parado.", flush=True)
-            # `mirrored` descreve a imagem recebida; não inverter de novo aqui.
-            source = capture_webcam_frames(
-                camera_index=args.camera_index, duration_s=args.duration
-            )
+            frames, last_rgb = _measure_webcam(args, estimate)
         else:
-            source = [(0, *load_image_rgb(args.image))]
-        frames = []
-        last_rgb = None
-        for timestamp_ms, rgb, _, _ in source:
-            frames.append(replace(pose.estimate(rgb, timestamp_ms), person_count=people.count(rgb)))
-            last_rgb = rgb
-        if args.webcam:
-            print("\aCaptura encerrada.", flush=True)
+            last_rgb = load_image_rgb(args.image)[0]
+            frames = [estimate(last_rgb, 0)]
     finally:
         pose.close()
         people.close()
@@ -490,6 +521,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_cap.add_argument("--camera-index", type=_non_negative_int, default=0, help="Índice da webcam (padrão: 0).")
     p_cap.add_argument("--duration", type=_duration, default=5.0, help="Duração em segundos, incluindo 1 s inicial descartado (padrão: 5).")
     p_cap.add_argument("--delay", type=_non_negative_int, default=5, help="Contagem regressiva em segundos antes da captura (padrão: 5).")
+    p_cap.add_argument("--no-preview", action="store_true", help="Não abre a janela com a câmera e o esqueleto.")
     p_cap.add_argument("--mirrored", action="store_true", help="Informa que a imagem ou a câmera já entrega a cena espelhada.")
     p_cap.add_argument("--schema", default=None, help="Caminho alternativo do JSON Schema.")
     p_cap.set_defaults(func=_cmd_capture)

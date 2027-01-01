@@ -65,6 +65,10 @@ def capture_webcam_frames(
             "Verifique permissões de câmera e se outro aplicativo está usando o dispositivo."
         )
 
+    # Sem pedir, o OpenCV abre em 640×480. A câmera usa o tamanho mais próximo que tiver.
+    cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+    cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+
     min_interval_s = 1.0 / target_fps
     start_t = time.monotonic()
     last_yield_t = -min_interval_s

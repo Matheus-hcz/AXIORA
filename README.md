@@ -39,6 +39,9 @@ python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -v
 ```
 
+On Windows (PowerShell), use `py -m venv .venv` and `.venv\Scripts\Activate.ps1` instead of the
+second and third lines.
+
 ## Real capture (webcam or image)
 
 Install the vision dependencies and download the two official MediaPipe models
@@ -67,6 +70,9 @@ After the capture, a local window asks you to click both ends of the object. A r
 wall behind the person gives a wrong scale. Without a screen, use `--reference-points x1,y1,x2,y2`
 (image pixels). The accuracy of this scale has not been validated yet
 (`docs/validation-protocol.md`, V2).
+
+A window shows the camera and the skeleton, mirrored, and says what is missing from the frame. It
+only displays: measurements use the original frames. Esc cancels; `--no-preview` turns it off.
 
 Keep the full body in view and stand still. The default window is 5 s, and the first second is
 discarded. Each metric reports `temporal_sd`, which measures jitter inside the window, **not**

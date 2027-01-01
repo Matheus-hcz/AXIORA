@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import os
-import sys
 from typing import Any
 
+from posturalab.capture.preview import has_display
 from posturalab.capture.sources import _require_cv2
 
 Point = tuple[float, float]
@@ -20,9 +19,7 @@ KEY_ESC = 27
 def require_display() -> None:
     """Sem tela, a janela do OpenCV encerra o programa; melhor avisar antes de capturar."""
     _require_cv2()
-    if sys.platform.startswith("linux") and not (
-        os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")
-    ):
+    if not has_display():
         raise RuntimeError("não há tela para marcar a referência. Informe --reference-points.")
 
 
