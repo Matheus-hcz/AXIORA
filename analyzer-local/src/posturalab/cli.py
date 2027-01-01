@@ -1,4 +1,4 @@
-"""CLI offline do PosturaLab v2.0 (PL-11).
+"""CLI local do PosturaLab v2.0 (PL-11, PL-13).
 
 Subcomandos:
 - `posturalab validate <arquivo.json> [--schema <schema.json>]`
@@ -9,6 +9,8 @@ Subcomandos:
   Mede uma janela estática da webcam.
 - `posturalab capture --image <img.jpg> --model ... --person-model ... --view <vista> --out <arquivo.json>`
   Mede uma imagem local.
+- `posturalab upload <arquivo.json>... (--new <nome> | --assessment <endereço>)`
+  Envia capturas para a sua conta. É o único comando que usa a internet.
 
 Nenhuma mídia é gravada ou enviada. Códigos de saída de `capture`: 0 aceita; 1 rejeitada
 (nada é salvo); 2 erro de uso, câmera ou arquivo; 3 salva, mas precisa ser repetida; 130 cancelada.
@@ -17,7 +19,9 @@ Nenhuma mídia é gravada ou enviada. Códigos de saída de `capture`: 0 aceita;
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
+import os
 import pathlib
 import sys
 import time
@@ -29,6 +33,7 @@ from importlib.metadata import version
 from typing import Any
 
 from posturalab.capture.sources import capture_webcam_frames, load_image_rgb
+from posturalab.integration import uploader
 from posturalab.metrics.metrics_engine import Calibration, Landmark, ViewType, compute_metrics
 
 ENGINE_VERSION = version("posturalab-analyzer")
@@ -279,6 +284,71 @@ def _cmd_capture(args: argparse.Namespace) -> int:
     return 0
 
 
+def _read_captures(files: Sequence[str], schema_path: pathlib.Path | None) -> dict[str, dict[str, Any]] | None:
+    """Lê e valida tudo antes do login. Devolve `None` se algum arquivo não servir."""
+    captures: dict[str, dict[str, Any]] = {}
+    failed = False
+    for file in files:
+        try:
+            payload = json.loads(pathlib.Path(file).read_text(encoding="utf-8"))
+            errors = validate_payload(payload, schema_path)
+        except OSError:
+            errors = ["não foi possível ler o arquivo"]
+        except ValueError:
+            errors = ["não é um JSON válido"]
+        if errors:
+            failed = True
+            print(f"{file}: {errors[0]}", file=sys.stderr)
+        else:
+            captures[file] = payload
+    return None if failed else captures
+
+
+def _cmd_upload(args: argparse.Namespace) -> int:
+    url = os.environ.get("AXIORA_URL", "")
+    key = os.environ.get("AXIORA_KEY", "")
+    if not url or not key:
+        print("Erro: defina AXIORA_URL e AXIORA_KEY (veja 'Send to your account' no README).", file=sys.stderr)
+        return 2
+    captures = _read_captures(args.files, pathlib.Path(args.schema) if args.schema else None)
+    if captures is None:
+        print("Nada foi enviado.", file=sys.stderr)
+        return 1
+
+    refused = 0
+    try:
+        client = uploader.PlatformClient(url, key, uploader._send)
+        target = None if args.new else uploader.parse_assessment_id(args.assessment)
+        email = args.email or input("E-mail da conta: ").strip()
+        session = client.sign_in(email, getpass.getpass("Senha (não aparece nem é salva): "))
+        try:
+            target = target or client.create_assessment(session, args.new)
+            for file, payload in captures.items():
+                try:
+                    added = client.upload(session, target, payload)
+                    print(f"{file}: {'enviada' if added else 'já estava lá'}")
+                except uploader.UploadError as exc:
+                    refused += 1
+                    print(f"{file}: {exc}", file=sys.stderr)
+        finally:
+            client.sign_out(session)
+    except uploader.UploadError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
+    except (KeyboardInterrupt, EOFError):
+        print("Envio interrompido.", file=sys.stderr)
+        return 130
+    print(f"Avaliação: {target}")
+    return 1 if refused else 0
+
+
+def _label(text: str) -> str:
+    value = text.strip()
+    if not 1 <= len(value) <= 120:
+        raise argparse.ArgumentTypeError("use de 1 a 120 caracteres")
+    return value
+
+
 def _duration(text: str) -> float:
     value = float(text)
     if not MIN_WEBCAM_DURATION_S <= value <= MAX_WEBCAM_DURATION_S:
@@ -298,7 +368,7 @@ def _non_negative_int(text: str) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="posturalab",
-        description="CLI local do PosturaLab v2.0 (validação e captura offline).",
+        description="CLI local do PosturaLab v2.0 (captura, validação e envio).",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -322,6 +392,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_cap.add_argument("--mirrored", action="store_true", help="Informa que a imagem ou a câmera já entrega a cena espelhada.")
     p_cap.add_argument("--schema", default=None, help="Caminho alternativo do JSON Schema.")
     p_cap.set_defaults(func=_cmd_capture)
+
+    p_up = sub.add_parser("upload", help="Envia capturas para a sua conta. A senha é pedida no terminal.")
+    p_up.add_argument("files", nargs="+", help="Arquivos JSON gerados por `capture`.")
+    target = p_up.add_mutually_exclusive_group(required=True)
+    target.add_argument("--new", type=_label, metavar="NOME", help="Cria uma avaliação com este nome. Prefira um código.")
+    target.add_argument("--assessment", metavar="ENDEREÇO", help="Endereço ou código de uma avaliação que já existe.")
+    p_up.add_argument("--email", default=None, help="E-mail da conta (se faltar, é pedido).")
+    p_up.add_argument("--schema", default=None, help="Caminho alternativo do JSON Schema.")
+    p_up.set_defaults(func=_cmd_upload)
 
     return parser
 

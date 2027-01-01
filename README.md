@@ -2,7 +2,7 @@
 
 # AXIORA
 
-**Intelligence in every movement.**
+**Intelligence in every movement.** · [Português](README.pt-BR.md)
 
 Projeto anteriormente chamado PosturaLab. Importado da versão 0.2.1.
 Os identificadores internos `posturalab` foram preservados para manter compatibilidade.
@@ -70,6 +70,21 @@ measurement error.
 | 3 | Saved with status `retry`: too few valid frames, or wrong lateral view |
 | 130 | Cancelled |
 
+### Send to your account
+
+Import the JSON on the website, or send it from the terminal. This is the only command that uses
+the network, and it sends only the JSON. The password is prompted and never stored.
+
+```bash
+export AXIORA_URL=https://<project>.supabase.co   # same value as VITE_SUPABASE_URL
+export AXIORA_KEY=sb_publishable_...              # public key, never the secret one
+posturalab upload local-output/frontal-1.json --new "P01, session 1"
+```
+
+Use `--assessment <its address on the website>` instead of `--new` to add to an existing one.
+Sending the same capture again does not duplicate it. Exit codes: 0 all sent; 1 a file was invalid
+or refused; 2 usage, sign-in or connection error; 130 interrupted.
+
 ### Repeatability pilot
 
 Take at least 3 captures per view, leaving the position between them, and save them in one folder
@@ -82,5 +97,16 @@ python ../benchmarks/scripts/repeatability_report.py local-output/pilot
 It reports the between-capture SD of each metric against the 2° target in
 `docs/validation-protocol.md`. With only 3 captures the estimate is uncertain, so the report also
 shows an upper bound. Write down rejected attempts, because they leave no file.
+
+### Processing time
+
+```bash
+python ../benchmarks/scripts/run_benchmark.py --images local-input --view frontal \
+  --model models/pose.task --person-model models/person.tflite
+```
+
+It reports time per image and the share of valid metrics, with no file names or landmarks. Results
+apply only to the computer they ran on and say nothing about measurement error. Without `--images`,
+it times only the geometry engine.
 
 On Linux, if `libEGL.so.1` is missing: `sudo apt install libegl1 libgles2`.

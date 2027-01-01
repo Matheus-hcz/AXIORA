@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - 'web/app/**'
+      - 'analyzer-local/**'
       - 'contracts/**'
       - 'brand/**'
       - 'supabase/**'
@@ -44,6 +45,12 @@ jobs:
           cache: npm
           cache-dependency-path: web/app/package-lock.json
       - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install the analyzer, used by the upload test
+        working-directory: .
+        run: python -m pip install -e analyzer-local
       - run: npx playwright install --with-deps chromium
       - name: Start local Supabase
         working-directory: .
