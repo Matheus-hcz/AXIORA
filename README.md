@@ -42,21 +42,31 @@ python -m unittest discover -s tests -v
 ## Real capture (webcam or image)
 
 Install the vision dependencies and download the two official MediaPipe models
-(model weights are not versioned). Run from `analyzer-local/`:
+(model weights are not versioned; the command checks their SHA-256). Run from `analyzer-local/`:
 
 ```bash
 python -m pip install -e ".[mediapipe]"
-mkdir models
-curl -L -o models/pose.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
-curl -L -o models/person.tflite https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite
-
-posturalab capture --webcam --view frontal --delay 10 \
-  --model models/pose.task --person-model models/person.tflite \
-  --out local-output/frontal-1.json
+posturalab models
+posturalab capture --webcam --view frontal --delay 10
 ```
 
-Use `--image photo.jpg` instead of `--webcam` for a still image, and
+The result goes to `local-output/<view>-<date>.json`. Use `--out` to choose the name; an existing
+file is never overwritten. Use `--image photo.jpg` instead of `--webcam` for a still image, and
 `posturalab capture --help` for all options. Frames stay in memory: only the JSON is written.
+
+### Measures in centimeters
+
+Angles need no calibration. For centimeters, place a straight object of known length (at least
+40 cm) next to the person, **at the same distance from the camera**, and give its length:
+
+```bash
+posturalab capture --webcam --view frontal --delay 10 --reference-cm 100
+```
+
+After the capture, a local window asks you to click both ends of the object. A reference on the
+wall behind the person gives a wrong scale. Without a screen, use `--reference-points x1,y1,x2,y2`
+(image pixels). The accuracy of this scale has not been validated yet
+(`docs/validation-protocol.md`, V2).
 
 Keep the full body in view and stand still. The default window is 5 s, and the first second is
 discarded. Each metric reports `temporal_sd`, which measures jitter inside the window, **not**
@@ -72,14 +82,16 @@ measurement error.
 
 ### Send to your account
 
-Import the JSON on the website, or send it from the terminal. This is the only command that uses
-the network, and it sends only the JSON. The password is prompted and never stored.
+Import the JSON on the website, or send it from the terminal. It sends only
+the JSON. The password is prompted and never stored.
 
 ```bash
-export AXIORA_URL=https://<project>.supabase.co   # same value as VITE_SUPABASE_URL
-export AXIORA_KEY=sb_publishable_...              # public key, never the secret one
-posturalab upload local-output/frontal-1.json --new "P01, session 1"
+posturalab upload local-output/frontal-1.json --new "P01, session 1" \
+  --url https://<project>.supabase.co --key sb_publishable_...
 ```
+
+Use the public key, never the secret one. Each assessment page shows this command already filled in.
+`AXIORA_URL` and `AXIORA_KEY` can replace the two options.
 
 Use `--assessment <its address on the website>` instead of `--new` to add to an existing one.
 Sending the same capture again does not duplicate it. Exit codes: 0 all sent; 1 a file was invalid
@@ -98,11 +110,18 @@ It reports the between-capture SD of each metric against the 2° target in
 `docs/validation-protocol.md`. With only 3 captures the estimate is uncertain, so the report also
 shows an upper bound. Write down rejected attempts, because they leave no file.
 
+To open the pilot in a spreadsheet, with the same columns as the website export:
+
+```bash
+posturalab export local-output/pilot --out local-output/pilot.csv
+```
+
+Field sheet for the session: [`docs/pilot-session.md`](docs/pilot-session.md) (Portuguese).
+
 ### Processing time
 
 ```bash
-python ../benchmarks/scripts/run_benchmark.py --images local-input --view frontal \
-  --model models/pose.task --person-model models/person.tflite
+python ../benchmarks/scripts/run_benchmark.py --images local-input --view frontal
 ```
 
 It reports time per image and the share of valid metrics, with no file names or landmarks. Results

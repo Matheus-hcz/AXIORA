@@ -30,17 +30,28 @@ python -m pip install -e ".[dev]"
 posturalab capture --synthetic --view frontal --out local-output/exemplo.json
 ```
 
-Para usar a webcam, baixe os modelos como em [Real capture](README.md#real-capture-webcam-or-image).
+Para usar a webcam:
+
+```bash
+python -m pip install -e ".[mediapipe]"
+posturalab models                                             # baixa os modelos, só na primeira vez
+posturalab capture --webcam --view frontal --delay 10
+```
+
+Para medir também em centímetros, deixe uma régua ou bastão de pelo menos 40 cm ao lado da pessoa, **à mesma distância
+da câmera**, e acrescente o tamanho: `--reference-cm 100`. No fim, clique nas duas pontas do objeto. A precisão dessa
+escala ainda não foi validada.
 
 ## Enviar para a sua conta
 
 O arquivo pode ser importado no site ou enviado pelo terminal. A senha é pedida na hora e não fica salva.
 
 ```bash
-export AXIORA_URL=https://<projeto>.supabase.co   # mesmo valor de VITE_SUPABASE_URL
-export AXIORA_KEY=sb_publishable_...              # chave pública, nunca a secret
-posturalab upload local-output/frontal-1.json --new "P01, sessão 1"
+posturalab upload local-output/frontal-1.json --new "P01, sessão 1" \
+  --url https://<projeto>.supabase.co --key sb_publishable_...
 ```
+
+Use a chave pública, nunca a secreta. A página de cada avaliação mostra esse comando já preenchido.
 
 Para somar capturas a uma avaliação que já existe, troque `--new` por `--assessment <endereço dela no site>`.
 

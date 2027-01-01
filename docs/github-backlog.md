@@ -16,7 +16,7 @@
 | `PL-05` | Adaptador MediaPipe Pose Landmarker | A | **Código pronto** (`mediapipe_adapter.py`) | Testar localmente com modelo oficial `.task` e webcam real |
 | `PL-06` | Normalização e motor geométrico | A | **Concluída** (`metrics_engine.py`, 7/7 testes) | Apenas manter verde na CI |
 | `PL-07` | Protocolo e agregação estática + 1€ Filter | A | **Concluída** (`filtering_and_aggregation.py`, 6/6 testes) | Comparar mediana de coordenadas vs mediana de ângulos em vídeo real |
-| `PL-08` | Calibração física (Modo B) e altura (Modo C) | A | **Código pronto** (`scale_calibration.py`, testes verdes) | Integrar com UI de clique em imagem real (`PL-04`) |
+| `PL-08` | Calibração física (Modo B) e altura (Modo C) | A | **Modo B integrado** (`capture --reference-cm`, com cliques nas pontas); Modo C fora da CLI | Medir o erro da escala (`V2` do protocolo) |
 | `PL-09` | Migrações e Auth Supabase | B | **Concluída** (testada no Supabase local, Postgres 17) | Aplicar no projeto hospedado (`docs/deploy.md`) |
 | `PL-10` | RLS e validação servidor | B | **Concluída** (`supabase/tests/run.sh`) | Manter verde na CI |
 | `PL-11` | Exportador e validador Python (JSON) | A | **Concluída** (`cli.py`: `validate` + `capture --synthetic/--image/--webcam`) | Manter verde na CI |
@@ -26,9 +26,11 @@
 | `PL-15` | Comparador compatível | Ambos | **Concluída** (`comparator.py` e `/app/compare`) | Manter as duas versões iguais |
 | `PL-16` | Exportação JSON/CSV/PDF e exclusão | B | **Concluída** (inclui exclusão da conta) | Manter verde na CI |
 | `PL-17` | Integração E2E (CLI → Supabase → Web) | Ambos | **Concluída**, com duas contas isoladas (`web/app/e2e`) | Manter verde na CI |
-| `PL-18` | Protocolo experimental (`V1`–`V4`) | A | **Protocolo + script c/ IC 95% prontos** (Zou 2013 + McGraw & Wong 1996) | Coletar piloto real, gerar com `repeatability_report.py` e publicar só os agregados em `benchmarks/results/` |
+| `PL-18` | Protocolo experimental (`V1`–`V4`) | A | **Protocolo + script c/ IC 95% prontos** (Zou 2013 + McGraw & Wong 1996) | Coletar piloto real, seguir `docs/pilot-session.md`, gerar com `repeatability_report.py` e publicar só os agregados em `benchmarks/results/` |
 | `PL-19` | Revisão de segurança, privacidade e a11y | Ambos | **Checklist pronto** (`docs/security-and-lgpd-checklist.md`) | Revisar e marcar itens antes do deploy |
 | `PL-20` | README final, vídeo e release `v1.0` | Ambos | `README.md` v0.1 pronto | Gravar vídeo de 60–120 s (dados sintéticos ou próprios autorizados) e criar tag |
+| `PL-21` | Comparação de detectores | A | Pendente | Decidir a licença (ADR) antes de integrar outro detector; só então mapear os pontos COCO-17 |
+| `PL-22` | Revisão manual de pontos | Ambos | Pendente | Definir o campo de revisão no contrato e no banco; recalcular as medidas a partir dos pontos corrigidos |
 
 ---
 

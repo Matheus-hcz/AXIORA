@@ -152,7 +152,7 @@ class TestCommand(unittest.TestCase):
             args = [self.file(tmp, "a.json"), "--new", "P01"]
             code, _, err = self.run_cli(args, FakeServer(), env={})
         self.assertEqual(code, 2)
-        self.assertIn("AXIORA_URL", err)
+        self.assertIn("--url", err)
 
 
 if __name__ == "__main__":

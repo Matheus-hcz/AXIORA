@@ -3,8 +3,7 @@
 Com imagens, mede o caminho real: detector de pessoas, pose, agregação e medidas.
 Carregar o modelo e ler o arquivo ficam fora do tempo.
 
-    python benchmarks/scripts/run_benchmark.py --images pasta --view frontal \\
-        --model models/pose.task --person-model models/person.tflite
+    python benchmarks/scripts/run_benchmark.py --images pasta --view frontal
 
 Sem imagens, mede só o motor geométrico com pontos sintéticos:
 
@@ -28,6 +27,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from posturalab import models
 from posturalab.cli import ENGINE_VERSION, build_synthetic_payload
 
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png"}
@@ -164,8 +164,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Tempo de processamento e cobertura das medidas.")
     parser.add_argument("--view", choices=["frontal", "lateral_left", "lateral_right"], required=True)
     parser.add_argument("--images", help="Pasta com imagens locais. Sem ela, mede só o motor geométrico.")
-    parser.add_argument("--model", help="Modelo MediaPipe Pose Landmarker (.task).")
-    parser.add_argument("--person-model", help="Modelo MediaPipe Object Detector (.tflite).")
+    parser.add_argument("--model", default=str(models.MODELS_DIR / models.POSE.filename), help="Modelo MediaPipe Pose Landmarker (.task).")
+    parser.add_argument("--person-model", default=str(models.MODELS_DIR / models.PERSON.filename), help="Modelo MediaPipe Object Detector (.tflite).")
     parser.add_argument("--repeats", type=int, default=5, help="Repetições por entrada (padrão: 5).")
     parser.add_argument("--json", action="store_true", help="Sai em JSON em vez de tabela.")
     args = parser.parse_args(argv)

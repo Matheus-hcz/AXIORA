@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useUser } from '../auth/AuthContext';
+import { Command } from '../components/Command';
 import { CaptureDropzone, describeCaptures, type ReadResult } from '../components/ImportCaptures';
 import { Notice, PageHeader } from '../components/ui';
 import { addCapture, createAssessment } from '../lib/api';
+import { captureCommand } from '../lib/commands';
 import { errorMessage } from '../lib/errors';
 import { plural } from '../lib/format';
 import { VIEW_LABELS } from '../lib/labels';
@@ -12,8 +14,9 @@ import type { ViewType } from '../types/assessment';
 
 const VIEWS = Object.keys(VIEW_LABELS) as ViewType[];
 
-const command = (view: ViewType) =>
-  `posturalab capture --webcam --view ${view} --delay 10 --model models/pose.task --person-model models/person.tflite --out local-output/${view.replace('_', '-')}-1.json`;
+/** Mesmos limites do analisador. */
+const MIN_REFERENCE_CM = 5;
+const MAX_REFERENCE_CM = 300;
 
 export default function NewAssessment() {
   useTitle('Nova avaliação');
@@ -22,10 +25,13 @@ export default function NewAssessment() {
   const [label, setLabel] = useState('');
   const [view, setView] = useState<ViewType>('frontal');
   const [files, setFiles] = useState<ReadResult[]>([]);
-  const [copied, setCopied] = useState(false);
+  const [calibrate, setCalibrate] = useState(false);
+  const [reference, setReference] = useState('100');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
+  const size = Number(reference);
+  const referenceOk = size >= MIN_REFERENCE_CM && size <= MAX_REFERENCE_CM;
   const captures = files.flatMap((f) => f.captures);
 
   const submit = async (event: FormEvent) => {
@@ -46,16 +52,6 @@ export default function NewAssessment() {
     } catch (err) {
       setError(err);
       setBusy(false);
-    }
-  };
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(command(view));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Sem permissão da área de transferência, o texto continua selecionável.
     }
   };
 
@@ -95,14 +91,35 @@ export default function NewAssessment() {
               </button>
             ))}
           </div>
-          <div className="command">
-            <code>{command(view)}</code>
-            <button type="button" className="btn" onClick={copy}>
-              {copied ? 'Copiado' : 'Copiar'}
-            </button>
-          </div>
+          <label className="check">
+            <input type="checkbox" checked={calibrate} onChange={(e) => setCalibrate(e.target.checked)} />
+            <span>Medir também em centímetros</span>
+          </label>
+          {calibrate && (
+            <div className="reference">
+              <label>
+                Tamanho da referência, em cm
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  min={MIN_REFERENCE_CM}
+                  max={MAX_REFERENCE_CM}
+                  step="0.1"
+                  required
+                  value={reference}
+                  onChange={(e) => setReference(e.target.value)}
+                />
+              </label>
+              <p className="fine">
+                Use uma régua ou bastão de pelo menos 40 cm, ao lado da pessoa e à mesma distância da câmera.
+                Encostado na parede de trás, o resultado sai errado. No fim da captura, clique nas duas pontas.
+              </p>
+            </div>
+          )}
+          <Command text={captureCommand(view, calibrate && referenceOk ? size : null)} />
           <p className="fine">
-            Rode na pasta <code>analyzer-local</code>. A instalação e os modelos estão no{' '}
+            Rode na pasta <code>analyzer-local</code>. Na primeira vez, rode antes <code>posturalab models</code> para
+            baixar os modelos. A instalação está no{' '}
             <a href="https://github.com/Matheus-hcz/AXIORA#real-capture-webcam-or-image" target="_blank" rel="noreferrer">
               README do projeto
             </a>
