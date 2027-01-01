@@ -23,7 +23,7 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Apply migrations
         run: |
           for file in supabase/tests/plain_postgres_bootstrap.sql supabase/migrations/*.sql; do

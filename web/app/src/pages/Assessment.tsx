@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { CaptureView } from '../components/CaptureView';
+import { Command } from '../components/Command';
 import { Icon } from '../components/Icon';
 import { CaptureDropzone, type ReadResult } from '../components/ImportCaptures';
 import { Dialog, LoadError, Loading, Notice, PageHeader } from '../components/ui';
 import { addCapture, deleteAssessment, deleteCapture, getAssessment, renameAssessment } from '../lib/api';
+import { uploadCommand } from '../lib/commands';
 import { errorMessage } from '../lib/errors';
 import { capturesToJson, downloadCsv, downloadJson, fileSlug } from '../lib/export';
 import { formatDate, plural } from '../lib/format';
@@ -150,6 +152,13 @@ export default function Assessment() {
         <h2>{current ? 'Adicionar capturas' : 'Importe a primeira captura'}</h2>
         <CaptureDropzone disabled={importing || loading} onRead={importResults} />
         {importing && <Loading label="Salvando" />}
+        <details>
+          <summary>Enviar direto do terminal</summary>
+          <p className="fine">
+            Troque ARQUIVO pelo nome que a captura mostrou ao terminar. O terminal pede o e-mail e a senha da sua conta.
+          </p>
+          <Command text={uploadCommand(data.id)} />
+        </details>
       </section>
 
       {dialog === 'rename' && (

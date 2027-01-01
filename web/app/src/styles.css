@@ -239,6 +239,11 @@ input::placeholder { color: var(--muted); opacity: 1; }
 .flow section { display: grid; gap: 16px; width: 100%; }
 .command { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); }
 .command code { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.reference { display: grid; gap: 10px; }
+.reference input { max-width: 180px; }
+.import details { display: grid; gap: 12px; }
+.import details[open] > * + * { margin-top: 12px; }
+.import summary { width: fit-content; padding: 10px 0; cursor: pointer; font-weight: 500; }
 .dropzone { position: relative; justify-items: center; gap: 6px; padding: 34px 20px; border: 1px dashed var(--edge); border-radius: var(--radius); background-color: var(--surface); background-image: var(--grid); background-size: 32px 32px; text-align: center; font-weight: 400; cursor: pointer; }
 .dropzone:hover, .dropzone.is-over, .dropzone:focus-within { border-color: var(--text); }
 .dropzone:has(:focus-visible) { outline: 2px solid var(--signal); outline-offset: 2px; }

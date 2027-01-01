@@ -113,7 +113,10 @@ export function CaptureView({ capture }: { capture: AssessmentViewV1 }) {
           <dl className="facts">
             <div>
               <dt>Calibração</dt>
-              <dd>{CALIBRATION_LABELS[calibration.method]}</dd>
+              <dd>
+                {CALIBRATION_LABELS[calibration.method]}
+                {calibration.reference_length_cm !== null && `, ${formatValue(calibration.reference_length_cm, 'cm')}`}
+              </dd>
             </div>
             <div>
               <dt>Quadros válidos</dt>
