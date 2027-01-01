@@ -22,11 +22,13 @@ test('a página inicial leva à demonstração, que não fala com o servidor', a
   expect(external).toEqual([]);
 });
 
-test('nenhuma página pública transborda na horizontal', async ({ page }) => {
+test('nenhuma página pública transborda na horizontal', async ({ page, isMobile }) => {
+  if (isMobile) await page.setViewportSize({ width: 360, height: 740 });
   for (const path of ['/', '/demo', '/login?modo=cadastro', '/privacidade', '/nao-existe']) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: path === '/nao-existe' ? 2 : 1 }).first()).toBeVisible();
-    const extra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(extra, path).toBeLessThanOrEqual(0);
+    // innerWidth cresce junto com o transbordo no celular; a tela configurada não.
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width, path).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
 });

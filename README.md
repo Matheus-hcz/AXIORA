@@ -1,3 +1,5 @@
+![AXIORA](brand/logo/axiora-wordmark-dark-outlined.svg)
+
 # AXIORA
 
 **Intelligence in every movement.**
@@ -23,6 +25,7 @@ Open-source, local-first markerless human pose measurement and biomechanics rese
 - `analyzer-local/` — Python package (`posturalab`) with pure geometry engine (`PL-06`), 1€ Filter and static window aggregator (`PL-07`), MediaPipe Tasks adapter (`PL-05`), `pyproject.toml`, and passing unit/contract tests.
 - `web/demo/index.html` — Zero-login matte dark interactive demo (`PL-03` / `PL-12`) with live SVG skeleton, calibration toggle, and JSON/CSV export.
 - `web/app/` — Web platform (React + Supabase): accounts, import, skeleton viewer, comparison, history, CSV/JSON/PDF export and account deletion. See [`docs/deploy.md`](docs/deploy.md) to run it locally or publish it.
+- `brand/` — Visual identity: [guide](brand/BRAND-GUIDE.md), logos and design tokens.
 - `supabase/migrations/` — Initial Postgres schema with strict RLS, zero `anon` access, immutable `assessment_views`, idempotency, and server-side payload guards (`PL-09` / `PL-10`).
 - `.github/workflows/python-ci.yml` — Automated Ruff + unit/contract CI workflow.
 

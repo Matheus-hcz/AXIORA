@@ -9,6 +9,10 @@ const dateTimeFormat = new Intl.DateTimeFormat('pt-BR', {
   minute: '2-digit',
 });
 
+const shortDateFormat = new Intl.DateTimeFormat('pt-BR');
+
+/** 04/11/2026, para espaços curtos como o eixo do gráfico. */
+export const formatShortDate = (iso: string) => shortDateFormat.format(new Date(iso));
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 export const formatDateTime = (iso: string) => dateTimeFormat.format(new Date(iso));
 

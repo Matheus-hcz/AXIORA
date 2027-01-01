@@ -36,6 +36,6 @@ export function useAsync<T>(load: () => Promise<T>, deps: DependencyList): Async
 
 export function useTitle(title?: string) {
   useEffect(() => {
-    document.title = title ? `${title} · AXIORA` : 'AXIORA PosturaLab · medidas posturais 2D';
+    document.title = title ? `${title} · AXIORA` : 'AXIORA · medidas posturais 2D';
   }, [title]);
 }

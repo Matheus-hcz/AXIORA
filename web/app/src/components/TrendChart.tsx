@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { formatDate, formatDateTime, formatValue } from '../lib/format';
+import { formatShortDate, formatDateTime, formatValue } from '../lib/format';
 import { METRIC_STATUS_LABELS } from '../lib/labels';
 import type { MetricStatus, Unit } from '../types/assessment';
 
@@ -109,11 +109,11 @@ export function TrendChart({ title, unit, signed, points }: Props) {
           </g>
         ))}
         <text x={t1 === t0 ? width / 2 : PAD.left} y={HEIGHT - 12} textAnchor={t1 === t0 ? 'middle' : 'start'}>
-          {formatDate(points[0].capturedAt)}
+          {formatShortDate(points[0].capturedAt)}
         </text>
         {t1 !== t0 && (
           <text x={width - PAD.right} y={HEIGHT - 12} textAnchor="end">
-            {formatDate(points[points.length - 1].capturedAt)}
+            {formatShortDate(points[points.length - 1].capturedAt)}
           </text>
         )}
         {active !== null && <line x1={x(active)} x2={x(active)} y1={PAD.top} y2={base} className="ch-cross" />}
@@ -122,7 +122,7 @@ export function TrendChart({ title, unit, signed, points }: Props) {
           p.value === null ? (
             <path key={p.id} d={`M${x(i) - 4},${base + 8}l8,8m0,-8l-8,8`} className="ch-gap" />
           ) : (
-            <circle key={p.id} cx={x(i)} cy={y(p.value)} r={i === active ? 7 : 5} className={p.status === 'low_quality' ? 'ch-dot ch-low' : 'ch-dot'} />
+            <circle key={p.id} cx={x(i)} cy={y(p.value)} r={i === active ? 7 : 5} className={`ch-dot${p.status === 'low_quality' ? ' ch-low' : ''}${i === active ? ' ch-active' : ''}`} />
           ),
         )}
         {last >= 0 && active === null && (

@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router';
 import { Icon } from '../components/Icon';
 import { SkeletonViewer } from '../components/SkeletonViewer';
-import { LoadError, Loading } from '../components/ui';
+import { Brand, LoadError, Loading } from '../components/ui';
 import { getAssessment } from '../lib/api';
 import { formatDateTime, formatValue, plural } from '../lib/format';
 import {
@@ -47,7 +47,7 @@ export default function Report() {
                 Vista {VIEW_LABELS[p.view_type].toLowerCase()} · {formatDateTime(p.captured_at)}
               </p>
             </div>
-            <strong>AXIORA</strong>
+            <Brand />
           </header>
           <div className="sheet-body">
             <SkeletonViewer capture={p} />

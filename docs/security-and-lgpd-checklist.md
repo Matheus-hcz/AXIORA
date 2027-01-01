@@ -24,6 +24,6 @@ Revisão obrigatória antes de publicar qualquer ambiente conectado ao Supabase/
 
 ## 4. Acessibilidade (a11y)
 - [ ] Todos os botões e seletor de arquivo navegáveis apenas por teclado (`Tab` / `Enter` / `Espaço`).
-- [ ] Contraste >= 4.5:1 entre texto e fundo (`#F5F5F5` / `#F5C400` sobre `#0D0D0D` / `#151515`).
+- [ ] Contraste >= 4.5:1 entre texto e fundo (`#F2EFE9` / `#9AA0A6` sobre `#0E1012` / `#16191D`).
 - [x] `SkeletonViewer` possui `role="img"` e `aria-label` descritivo em português.
 - [ ] Nenhuma informação depende exclusivamente de cor (estados sempre têm texto explícito).

@@ -67,7 +67,7 @@ export function SkeletonViewer({ capture, highlight = [] }: Props) {
               y1={a.y * h}
               x2={b.x * w}
               y2={b.y * h}
-              className={on ? 'sk-bone sk-on' : 'sk-bone'}
+              className={`sk-bone${low ? ' sk-bone-low' : ''}${on ? ' sk-on' : ''}`}
               strokeWidth={(on ? 5 : 3) * unit}
               strokeDasharray={low ? `${5 * unit} ${6 * unit}` : undefined}
             />
@@ -80,7 +80,7 @@ export function SkeletonViewer({ capture, highlight = [] }: Props) {
             cy={p.y * h}
             r={(active.has(name) ? 8.5 : 6) * unit}
             strokeWidth={2 * unit}
-            className={`sk-point${isLow(p) ? ' sk-low' : ''}${active.size > 0 && !active.has(name) ? ' sk-dim' : ''}`}
+            className={`sk-point${isLow(p) ? ' sk-low' : ''}${active.has(name) ? ' sk-active' : ''}`}
           />
         ))}
         {view === 'frontal' &&

@@ -45,7 +45,7 @@ export default function Landing() {
             <em>Sua imagem só com você.</em>
           </h1>
           <p>
-            O PosturaLab mede ângulos e distâncias do corpo a partir da webcam. A análise roda no seu
+            A AXIORA mede ângulos e distâncias do corpo a partir da webcam. A análise roda no seu
             computador, e só as medidas vão para a sua conta.
           </p>
           <div className="actions">
@@ -95,7 +95,7 @@ export default function Landing() {
 
       <section className="split split-alt">
         <div>
-          <h2>O que ele não faz</h2>
+          <h2>O que ela não faz</h2>
           <p>
             É um protótipo de pesquisa, com erro de medida ainda em validação. Use para estudar e
             acompanhar medidas, não para tomar decisões de saúde.

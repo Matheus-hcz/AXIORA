@@ -17,18 +17,6 @@ import { SkeletonViewer } from './SkeletonViewer';
 
 const metricKey = (m: Metric) => `${m.id}-${m.side}`;
 
-/** A fonte dos números só tem maiúsculas, então "cm" vai na fonte do texto. */
-function ValueText({ metric }: { metric: Metric }) {
-  const text = formatValue(metric.value, metric.unit, METRICS[metric.id].positive !== undefined);
-  const number = text.replace(/\s?cm$/, '');
-  return (
-    <span>
-      {number}
-      {number !== text && <span className="unit"> cm</span>}
-    </span>
-  );
-}
-
 export function CaptureView({ capture }: { capture: AssessmentViewV1 }) {
   const [activeKey, setActiveKey] = useState<string | null>(null);
   const active = capture.metrics.find((m) => metricKey(m) === activeKey);
@@ -73,7 +61,7 @@ export function CaptureView({ capture }: { capture: AssessmentViewV1 }) {
                     <small>{m.value === null ? reasonLabel(m.reason ?? '') : reading}</small>
                   </span>
                   <span className="metric-value">
-                    <ValueText metric={m} />
+                    {formatValue(m.value, m.unit, METRICS[m.id].positive !== undefined)}
                     <small>{METRIC_STATUS_LABELS[m.status]}</small>
                   </span>
                 </button>

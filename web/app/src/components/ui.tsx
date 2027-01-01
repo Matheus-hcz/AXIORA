@@ -3,16 +3,35 @@ import { Link } from 'react-router';
 import { errorMessage } from '../lib/errors';
 import { Icon } from './Icon';
 
+/** Símbolo do kit (brand/logo/axiora-mark-dark.svg), sem o fundo e com a cor do texto. */
+function Mark() {
+  return (
+    <svg viewBox="60 32 136 180" width="29" height="38" aria-hidden="true">
+      <g stroke="currentColor" strokeWidth="5" strokeLinecap="square">
+        <path d="M128 40v14M100 46l7 12M156 46l-7 12M78 64l12 9M178 64l-12 9" />
+      </g>
+      <path d="M80 198L128 84l48 114" fill="none" stroke="currentColor" strokeWidth="18" strokeLinecap="square" />
+      <path d="M99 156h58" stroke="currentColor" strokeWidth="12" />
+      <circle cx="128" cy="84" r="20" fill="currentColor" />
+      <circle cx="128" cy="84" r="9" fill="var(--axiora-signal)" />
+    </svg>
+  );
+}
+
+export function Brand() {
+  return (
+    <span className="logo">
+      <Mark />
+      AXIORA
+    </span>
+  );
+}
+
 export function Logo({ to = '/' }: { to?: string }) {
   return (
-    <Link to={to} className="logo" aria-label="AXIORA PosturaLab, início">
-      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-        <path d="M5 27L16 5l11 22" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
-        <path d="M10 18.5h12" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" />
-        <circle cx="16" cy="5" r="3.2" fill="var(--accent)" />
-      </svg>
-      <span>AXIORA</span>
-      <small>PosturaLab</small>
+    <Link to={to} className="logo" aria-label="AXIORA, início">
+      <Mark />
+      AXIORA
     </Link>
   );
 }

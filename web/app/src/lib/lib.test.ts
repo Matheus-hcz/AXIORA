@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import frontal from '../../../../contracts/fixtures/valid/fixture-frontal-valid.json';
 import lateral from '../../../../contracts/fixtures/valid/fixture-lateral-right-valid.json';
@@ -134,4 +135,9 @@ describe('leitura dos valores', () => {
     expect(signReading('hip_line_tilt', 0.01)).toBe('linha horizontal');
     expect(signReading('knee_projected_angle', 178)).toBeNull();
   });
+});
+
+it('o site usa os mesmos tokens do manual da marca', () => {
+  const site = readFileSync('src/tokens.css', 'utf8');
+  expect(site).toBe(readFileSync('../../brand/tokens/tokens.css', 'utf8'));
 });
