@@ -23,4 +23,5 @@ jobs:
       - name: Unit & contract tests
         run: python -m unittest discover -s tests -v
       - name: Run statistical validation tests
+        working-directory: .
         run: PYTHONPATH=benchmarks/scripts python -m unittest discover -s benchmarks/tests -v

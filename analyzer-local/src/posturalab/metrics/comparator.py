@@ -19,8 +19,9 @@ fornecido (pós `PL-18`), sinaliza `|delta| < MDC_95` como compatível com ruíd
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 
 def _major_version(version: str) -> str:

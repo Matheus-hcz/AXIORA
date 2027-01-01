@@ -7,9 +7,10 @@ mantendo `MetricEngine` totalmente desacoplado de MediaPipe e OpenCV.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from typing import Any, Mapping, Protocol, Sequence
+from datetime import UTC, datetime
+from typing import Any, Protocol
 
 from posturalab.filtering.filtering_and_aggregation import FrameSample, aggregate_static_window
 from posturalab.metrics.metrics_engine import Calibration, Landmark, ViewType, compute_metrics
@@ -65,6 +66,22 @@ class PoseFrame:
     detector_name: str
     model_variant: str
     model_version: str
+
+
+def swap_anatomical_sides(landmarks: Mapping[str, Landmark]) -> dict[str, Landmark]:
+    """Troca os rótulos `left_*` e `right_*`, mantendo as coordenadas.
+
+    Em imagem espelhada o detector rotula pela aparência: o lado direito da pessoa
+    parece o esquerdo. O motor exige rótulos anatômicos (`metric-catalog.md`, §1.1).
+    """
+    swapped: dict[str, Landmark] = {}
+    for name, lm in landmarks.items():
+        if name.startswith("left_"):
+            name = "right_" + name.removeprefix("left_")
+        elif name.startswith("right_"):
+            name = "left_" + name.removeprefix("right_")
+        swapped[name] = lm
+    return swapped
 
 
 class PoseEstimator(Protocol):
@@ -178,13 +195,23 @@ def build_assessment_payload(
     drop_initial_ms: int = 0,
     engine_version: str = "0.1.0",
 ) -> dict[str, Any]:
-    """Executa agregação estática + motor geométrico e retorna dict compatível com v1.0.0."""
+    """Executa agregação estática + motor geométrico e retorna dict compatível com v1.0.0.
+
+    `frames` traz os rótulos como o detector os emitiu. Se `mirrored`, os lados são
+    corrigidos aqui; as coordenadas continuam no espaço da imagem original.
+    """
     if not frames:
         raise ValueError("É necessário ao menos um PoseFrame para gerar o payload.")
 
     cal = calibration or Calibration()
     first = frames[0]
-    samples = [FrameSample(timestamp_ms=f.timestamp_ms, landmarks=f.landmarks) for f in frames]
+    samples = [
+        FrameSample(
+            timestamp_ms=f.timestamp_ms,
+            landmarks=swap_anatomical_sides(f.landmarks) if mirrored else f.landmarks,
+        )
+        for f in frames
+    ]
     agg = aggregate_static_window(
         samples,
         required_landmarks=REQUIRED_BY_VIEW[view_type],
@@ -209,7 +236,7 @@ def build_assessment_payload(
         "schema_version": "1.0.0",
         "assessment_id": assessment_id,
         "client_capture_id": str(uuid.uuid4()),
-        "captured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "captured_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "view_type": view_type,
         "protocol_version": "static-1.0",
         "source": source,
