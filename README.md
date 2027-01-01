@@ -64,4 +64,17 @@ measurement error.
 | 3 | Saved with status `retry`: too few valid frames, or wrong lateral view |
 | 130 | Cancelled |
 
+### Repeatability pilot
+
+Take at least 3 captures per view, leaving the position between them, and save them in one folder
+(one subfolder per person). Then, from `analyzer-local/`:
+
+```bash
+python ../benchmarks/scripts/repeatability_report.py local-output/pilot
+```
+
+It reports the between-capture SD of each metric against the 2° target in
+`docs/validation-protocol.md`. With only 3 captures the estimate is uncertain, so the report also
+shows an upper bound. Write down rejected attempts, because they leave no file.
+
 On Linux, if `libEGL.so.1` is missing: `sudo apt install libegl1 libgles2`.
