@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "posturalab-analyzer"
+version = "0.1.3"
+description = "Local-first markerless pose measurement engine for PosturaLab."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+mediapipe = ["mediapipe>=0.10", "opencv-python>=4.8", "numpy>=1.26"]
+dev = ["pytest>=8.0", "ruff>=0.5", "jsonschema>=4.20"]
+
+[project.scripts]
+posturalab = "posturalab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

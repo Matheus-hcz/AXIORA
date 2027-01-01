@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0.0",
+  "assessment_id": "b1f5f5e2-efbb-4c11-9c55-17d315110111",
+  "client_capture_id": "cfb80bdf-90d3-4bd7-8d25-0aa27fc9a222",
+  "captured_at": "2027-01-01T12:00:00Z",
+  "view_type": "lateral_right",
+  "protocol_version": "static-1.0",
+  "source": "synthetic_fixture",
+  "image": {
+    "width_px": 1280,
+    "height_px": 720,
+    "mirrored": false
+  },
+  "coordinate_space": "image_normalized_xy",
+  "detector": {
+    "name": "mediapipe_pose_landmarker",
+    "model_variant": "full",
+    "model_version": "example-only",
+    "engine_version": "0.1.0"
+  },
+  "calibration": {
+    "method": "none",
+    "scale_cm_per_px": null,
+    "reference_length_cm": null,
+    "reference_length_px": null
+  },
+  "quality": {
+    "status": "accepted",
+    "frames_total": 30,
+    "frames_valid": 28,
+    "warnings": [
+      "UNCALIBRATED"
+    ]
+  },
+  "landmarks": {
+    "right_ear": {
+      "x": 0.512,
+      "y": 0.184,
+      "visibility": 0.96
+    },
+    "right_shoulder": {
+      "x": 0.478,
+      "y": 0.295,
+      "visibility": 0.95
+    },
+    "right_hip": {
+      "x": 0.471,
+      "y": 0.562,
+      "visibility": 0.94
+    },
+    "right_knee": {
+      "x": 0.482,
+      "y": 0.748,
+      "visibility": 0.93
+    },
+    "right_ankle": {
+      "x": 0.469,
+      "y": 0.921,
+      "visibility": 0.93
+    }
+  },
+  "metrics": [
+    {
+      "id": "head_shoulder_angle",
+      "side": "right",
+      "value": 61.4,
+      "unit": "deg",
+      "status": "valid",
+      "temporal_sd": 0.4,
+      "estimated_error": null,
+      "reason": null,
+      "method_version": "1.0.0"
+    },
+    {
+      "id": "head_shoulder_offset",
+      "side": "right",
+      "value": null,
+      "unit": "cm",
+      "status": "unavailable",
+      "temporal_sd": null,
+      "estimated_error": null,
+      "reason": "UNCALIBRATED",
+      "method_version": "1.0.0"
+    },
+    {
+      "id": "trunk_sagittal_tilt",
+      "side": "right",
+      "value": 2.67,
+      "unit": "deg",
+      "status": "valid",
+      "temporal_sd": 0.3,
+      "estimated_error": null,
+      "reason": null,
+      "method_version": "1.0.0"
+    }
+  ],
+  "user_id": "00000000-0000-0000-0000-000000000001"
+}
