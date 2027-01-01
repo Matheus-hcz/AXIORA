@@ -74,7 +74,7 @@ export function AppLayout() {
   return (
     <div className="app">
       <SkipLink />
-      <aside className="sidebar">
+      <header className="topbar">
         <Logo to="/app" />
         <nav aria-label="Painel">
           {APP_NAV.map(({ to, label, icon, end }) => (
@@ -84,7 +84,7 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
-        <div className="sidebar-foot">
+        <div className="topbar-user">
           <p title={session?.user.email}>{session?.user.email}</p>
           <button
             type="button"
@@ -100,7 +100,7 @@ export function AppLayout() {
             <span>Sair</span>
           </button>
         </div>
-      </aside>
+      </header>
       <main id="conteudo" ref={main} tabIndex={-1} className="app-main">
         <Outlet />
       </main>

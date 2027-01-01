@@ -4,18 +4,15 @@ import { Icon } from '../components/Icon';
 import { SkeletonViewer } from '../components/SkeletonViewer';
 import { DEMO_CAPTURES } from '../demo/data';
 import { formatValue } from '../lib/format';
-import { METRICS, metricLandmarks, metricName } from '../lib/labels';
+import { METRICS, metricName } from '../lib/labels';
 import { useTitle } from '../lib/hooks';
 
-const SAMPLE = DEMO_CAPTURES[2].payload;
-const SHOWN = SAMPLE.metrics.filter((m) =>
-  ['shoulder_tilt', 'trunk_lateral_tilt', 'knee_projected_angle'].includes(m.id),
-);
+const SAMPLE = DEMO_CAPTURES.find((c) => c.session === 3 && c.payload.view_type === 'lateral_right')!.payload;
 
-const STEPS = [
-  ['Capture no seu computador', 'A webcam ou uma foto passa pelo analisador local. A imagem fica só na memória e some no fim.'],
-  ['Envie só os números', 'O resultado é um arquivo JSON com pontos do corpo e medidas. É só ele que chega à sua conta.'],
-  ['Veja, compare e exporte', 'O site redesenha o esqueleto, mostra a qualidade de cada medida e compara capturas compatíveis.'],
+const STEPS: Array<[string, string, string]> = [
+  ['No seu computador', 'Captura', 'A webcam ou uma foto passa pelo analisador local. A imagem fica só na memória e some no fim.'],
+  ['Arquivo JSON', 'Só os números', 'O resultado traz pontos do corpo e medidas. É só ele que chega à sua conta.'],
+  ['No site', 'Leitura', 'O esqueleto é redesenhado, cada medida mostra sua qualidade e capturas compatíveis são comparadas.'],
 ];
 
 const NOT_DOING = [
@@ -30,10 +27,10 @@ export default function Landing() {
   const [index, setIndex] = useState(0);
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % SHOWN.length), 3200);
+    const timer = setInterval(() => setIndex((i) => (i + 1) % SAMPLE.metrics.length), 3200);
     return () => clearInterval(timer);
   }, []);
-  const metric = SHOWN[index];
+  const metric = SAMPLE.metrics[index];
 
   return (
     <>
@@ -57,20 +54,35 @@ export default function Landing() {
             </Link>
           </div>
         </div>
-        <div className="hero-figure">
-          <SkeletonViewer capture={SAMPLE} highlight={metricLandmarks(metric)} />
-          <div className="hero-readout" aria-hidden="true">
-            <strong>{formatValue(metric.value, metric.unit, METRICS[metric.id].positive !== undefined)}</strong>
-            <span>{metricName(metric.id, metric.side)}</span>
+        <div className="panel hero-figure">
+          <div className="panel-head">
+            <div>
+              <p className="panel-title">Lateral direita</p>
+              <p>Exemplo com pessoa fictícia</p>
+            </div>
+            <span className="chip">Demonstração</span>
           </div>
+          <SkeletonViewer capture={SAMPLE} metric={metric} />
+          <ul className="hero-metrics" aria-label="Medidas do exemplo">
+            {SAMPLE.metrics.map((m, i) => (
+              <li key={m.id} className={i === index ? 'is-shown' : undefined}>
+                <span>{metricName(m.id, m.side)}</span>
+                <strong>{formatValue(m.value, m.unit, METRICS[m.id].positive !== undefined)}</strong>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <section className="band">
-        <h2>Como funciona</h2>
-        <ol className="steps">
-          {STEPS.map(([title, text]) => (
+      <section className="block">
+        <header className="block-head">
+          <h2>A imagem fica com você</h2>
+          <p>A câmera só existe no seu computador. O site recebe pontos e medidas, nunca a foto.</p>
+        </header>
+        <ol className="flow-steps">
+          {STEPS.map(([where, title, text]) => (
             <li key={title}>
+              <p className="tag">{where}</p>
               <h3>{title}</h3>
               <p>{text}</p>
             </li>
@@ -78,29 +90,32 @@ export default function Landing() {
         </ol>
       </section>
 
-      <section className="split">
-        <div>
+      <section className="block">
+        <header className="block-head">
           <h2>Dez medidas, todas explicadas</h2>
           <p>
             Cada valor vem com o estado da medida, o motivo quando ela falha e o que ela não
             significa. Se não deu para medir, o site diz isso em vez de inventar um número.
           </p>
-        </div>
-        <ul className="ticks">
+        </header>
+        <ul className="spec">
           {Object.entries(METRICS).map(([id, info]) => (
-            <li key={id}>{info.label}</li>
+            <li key={id}>
+              <strong>{info.label}</strong>
+              <p>{info.note}</p>
+            </li>
           ))}
         </ul>
       </section>
 
-      <section className="split split-alt">
-        <div>
+      <section className="block">
+        <header className="block-head">
           <h2>O que ela não faz</h2>
           <p>
             É um protótipo de pesquisa, com erro de medida ainda em validação. Use para estudar e
             acompanhar medidas, não para tomar decisões de saúde.
           </p>
-        </div>
+        </header>
         <ul className="crosses">
           {NOT_DOING.map((text) => (
             <li key={text}>{text}</li>
@@ -109,14 +124,15 @@ export default function Landing() {
       </section>
 
       <section className="closing">
-        <Icon name="lock" size={34} />
-        <h2>Nenhuma foto sai do seu computador</h2>
-        <p>
-          O servidor nem aceita imagem ou vídeo. Seus dados são visíveis só para a sua conta, e você
-          pode exportar ou apagar tudo quando quiser.
-        </p>
+        <div>
+          <h2>Nenhuma foto sai do seu computador</h2>
+          <p>
+            O servidor nem aceita imagem ou vídeo. Seus dados são visíveis só para a sua conta, e você
+            pode exportar ou apagar tudo quando quiser.
+          </p>
+        </div>
         <Link to="/privacidade" className="btn">
-          Ler a página de privacidade
+          <Icon name="lock" size={18} /> Ler a página de privacidade
         </Link>
       </section>
     </>

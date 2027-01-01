@@ -75,7 +75,7 @@ export default function Login() {
 
   return (
     <div className="auth">
-      <div className="auth-card">
+      <div className="auth-card panel">
         <h1>{COPY[mode].title}</h1>
         {!supabase && <Notice>O login ainda não foi ligado neste endereço. A demonstração funciona sem conta.</Notice>}
         {error !== null && <Notice tone="error">{errorMessage(error)}</Notice>}
