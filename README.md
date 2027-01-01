@@ -1,4 +1,4 @@
-![AXIORA](brand/logo/axiora-wordmark-dark-outlined.svg)
+![AXIORA](brand/logo/axiora-wordmark-dark.jpg)
 
 # AXIORA
 

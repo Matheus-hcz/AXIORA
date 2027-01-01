@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { TrendChart, type TrendPoint } from '../components/TrendChart';
+import { Panel } from '../components/Panel';
 import { Empty, LoadError, Loading, PageHeader } from '../components/ui';
 import { CAPTURE_LIMIT, listMetricHistory, type MetricHistoryRow } from '../lib/api';
 import { majorVersion } from '../lib/compare';
-import { formatDateTime, formatValue } from '../lib/format';
+import { formatDateTime, formatValue, plural } from '../lib/format';
 import { METRICS, METRIC_STATUS_LABELS, VIEW_LABELS, metricName } from '../lib/labels';
 import { useAsync, useTitle } from '../lib/hooks';
 import type { Metric, MetricId, Side, ViewType } from '../types/assessment';
@@ -114,8 +115,7 @@ export default function History() {
         <p className="muted">Nenhuma captura desta vista com esse filtro.</p>
       ) : (
         <>
-          <section className="panel">
-            <h2>{title}</h2>
+          <Panel title={title} sub={`${VIEW_LABELS[shownView]} · ${plural(current.points.length, 'captura', 'capturas')}`} className="panel-chart">
             {measured ? (
               <TrendChart key={current.key} title={title} unit={current.unit} signed={signed} points={current.points} />
             ) : (
@@ -126,31 +126,33 @@ export default function History() {
               conta tem mais de uma pessoa, filtre pelo código dela.
               {data.length === CAPTURE_LIMIT && ` Mostrando as ${CAPTURE_LIMIT} capturas mais recentes.`}
             </p>
-          </section>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Valores do gráfico">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Avaliação</th>
-                  <th scope="col">Data</th>
-                  <th scope="col" className="num">Valor</th>
-                  <th scope="col">Estado</th>
-                </tr>
-              </thead>
-              <tbody>
-                {current.points.toReversed().map((p) => (
-                  <tr key={p.id}>
-                    <th scope="row">
-                      <Link to={`/app/assessments/${p.assessmentId}`}>{p.label}</Link>
-                    </th>
-                    <td>{formatDateTime(p.capturedAt)}</td>
-                    <td className="num">{formatValue(p.value, current.unit, signed)}</td>
-                    <td>{METRIC_STATUS_LABELS[p.status]}</td>
+          </Panel>
+          <Panel title="Valores">
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Valores do gráfico">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Avaliação</th>
+                    <th scope="col">Data</th>
+                    <th scope="col" className="num">Valor</th>
+                    <th scope="col">Estado</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {current.points.toReversed().map((p) => (
+                    <tr key={p.id}>
+                      <th scope="row">
+                        <Link to={`/app/assessments/${p.assessmentId}`}>{p.label}</Link>
+                      </th>
+                      <td>{formatDateTime(p.capturedAt)}</td>
+                      <td className="num">{formatValue(p.value, current.unit, signed)}</td>
+                      <td>{METRIC_STATUS_LABELS[p.status]}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </Panel>
         </>
       )}
     </>

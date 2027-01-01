@@ -108,6 +108,10 @@ export function TrendChart({ title, unit, signed, points }: Props) {
             </text>
           </g>
         ))}
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => {
+          const at = PAD.left + (plotW * i) / 6;
+          return <line key={i} x1={at} x2={at} y1={PAD.top} y2={base} className="ch-grid" />;
+        })}
         <text x={t1 === t0 ? width / 2 : PAD.left} y={HEIGHT - 12} textAnchor={t1 === t0 ? 'middle' : 'start'}>
           {formatShortDate(points[0].capturedAt)}
         </text>

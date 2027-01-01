@@ -167,3 +167,28 @@ export function signReading(id: MetricId, value: number): string | null {
   const rounded = Number(value.toFixed(1));
   return (rounded > 0 ? info.positive : rounded < 0 ? info.negative : info.zero) ?? null;
 }
+
+const LANDMARK_LABELS: Record<string, string> = {
+  nose: 'Nariz',
+  ear: 'Orelha',
+  shoulder: 'Ombro',
+  hip: 'Quadril',
+  knee: 'Joelho',
+  ankle: 'Tornozelo',
+};
+
+/** `left_knee` vira “Joelho E”. Um ponto desconhecido mantém o nome do arquivo. */
+export function landmarkName(name: string): string {
+  const [, side, part] = /^(?:(left|right)_)?(.+)$/.exec(name) ?? [];
+  const label = LANDMARK_LABELS[part];
+  if (!label) return name;
+  return side ? `${label} ${side === 'left' ? 'E' : 'D'}` : label;
+}
+
+const PART_ORDER = Object.keys(LANDMARK_LABELS);
+
+/** Da cabeça aos pés, com esquerda antes de direita. */
+export function sortLandmarks<T>(landmarks: Record<string, T>): Array<[string, T]> {
+  const rank = (name: string) => PART_ORDER.indexOf(name.replace(/^(left|right)_/, ''));
+  return Object.entries(landmarks).sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b));
+}

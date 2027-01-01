@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '../components/Icon';
+import { Kpis, Panel } from '../components/Panel';
+import { SkeletonViewer } from '../components/SkeletonViewer';
 import { Empty, LoadError, Loading, PageHeader } from '../components/ui';
-import { getTotals, listAssessments, type AssessmentSummary } from '../lib/api';
-import { formatDate, plural } from '../lib/format';
-import { CAPTURE_STATUS_LABELS, VIEW_LABELS } from '../lib/labels';
+import { getCapture, getTotals, listAssessments, type AssessmentSummary } from '../lib/api';
+import { formatDate, formatValue } from '../lib/format';
+import { CAPTURE_STATUS_LABELS, METRICS, VIEW_LABELS, metricName } from '../lib/labels';
 import { useAsync, useTitle } from '../lib/hooks';
 
 const PAGE = 20;
@@ -33,6 +35,37 @@ function Row({ item }: { item: AssessmentSummary }) {
   );
 }
 
+/** Última captura da avaliação mais recente, para abrir o painel já com uma leitura. */
+function Latest({ item }: { item: AssessmentSummary }) {
+  const id = item.captures.at(-1)!.id;
+  const { data } = useAsync(() => getCapture(id), [id]);
+  if (!data) return null;
+  const metrics = data.payload.metrics;
+  const shown = metrics.find((m) => m.value !== null);
+  return (
+    <Panel
+      className="latest"
+      title={item.label}
+      sub={`${VIEW_LABELS[data.payload.view_type]} · ${formatDate(data.payload.captured_at)}`}
+      aside={
+        <Link to={`/app/assessments/${item.id}`} className="btn btn-small">
+          Abrir
+        </Link>
+      }
+    >
+      <SkeletonViewer capture={data.payload} metric={shown} />
+      <ul className="hero-metrics">
+        {metrics.slice(0, 4).map((m) => (
+          <li key={`${m.id}-${m.side}`} className={m === shown ? 'is-shown' : undefined}>
+            <span>{metricName(m.id, m.side)}</span>
+            <strong>{formatValue(m.value, m.unit, METRICS[m.id].positive !== undefined)}</strong>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 export default function Dashboard() {
   useTitle('Painel');
   const [typed, setTyped] = useState('');
@@ -49,17 +82,13 @@ export default function Dashboard() {
     return () => clearTimeout(timer);
   }, [typed]);
 
+  const latest = list.data?.items.find((item) => item.captures.length > 0);
   const isNew = totals.data?.assessments === 0;
 
   return (
     <>
       <PageHeader
         title="Painel"
-        lead={
-          totals.data && !isNew
-            ? `${plural(totals.data.assessments, 'avaliação', 'avaliações')} e ${plural(totals.data.captures, 'captura', 'capturas')} na sua conta.`
-            : undefined
-        }
         actions={
           !isNew && (
             <Link to="/app/assessments/new" className="btn btn-primary">
@@ -85,27 +114,43 @@ export default function Dashboard() {
         </Empty>
       ) : (
         <>
-          <label className="search">
-            <span className="visually-hidden">Buscar avaliação pelo nome</span>
-            <input type="search" placeholder="Buscar pelo nome" value={typed} onChange={(e) => setTyped(e.target.value)} />
-          </label>
-          {list.error !== null && <LoadError error={list.error} retry={list.reload} />}
-          {!list.data && list.loading && <Loading />}
-          {list.data && (
-            <>
-              {list.data.items.length === 0 && search && <p className="muted">Nenhuma avaliação com esse nome.</p>}
-              <ul className="rows" aria-busy={list.loading}>
-                {list.data.items.map((item) => (
-                  <Row key={item.id} item={item} />
-                ))}
-              </ul>
-              {list.data.total > list.data.items.length && (
-                <button type="button" className="btn" disabled={list.loading} onClick={() => setLimit((n) => n + PAGE)}>
-                  {list.loading ? 'Carregando…' : 'Mostrar mais'}
-                </button>
+          <Kpis
+            items={[
+              { label: 'Avaliações', value: totals.data?.assessments.toLocaleString('pt-BR') ?? '—' },
+              { label: 'Capturas', value: totals.data?.captures.toLocaleString('pt-BR') ?? '—' },
+              { label: 'Imagens no servidor', value: '0', note: 'O servidor só aceita números' },
+            ]}
+          />
+          <div className="board">
+            <Panel
+              title="Avaliações"
+              aside={
+                <label className="search">
+                  <span className="visually-hidden">Buscar avaliação pelo nome</span>
+                  <input type="search" placeholder="Buscar pelo nome" value={typed} onChange={(e) => setTyped(e.target.value)} />
+                </label>
+              }
+            >
+              {list.error !== null && <LoadError error={list.error} retry={list.reload} />}
+              {!list.data && list.loading && <Loading />}
+              {list.data && (
+                <>
+                  {list.data.items.length === 0 && search && <p className="panel-empty">Nenhuma avaliação com esse nome.</p>}
+                  <ul className="rows" aria-busy={list.loading}>
+                    {list.data.items.map((item) => (
+                      <Row key={item.id} item={item} />
+                    ))}
+                  </ul>
+                  {list.data.total > list.data.items.length && (
+                    <button type="button" className="btn panel-more" disabled={list.loading} onClick={() => setLimit((n) => n + PAGE)}>
+                      {list.loading ? 'Carregando…' : 'Mostrar mais'}
+                    </button>
+                  )}
+                </>
               )}
-            </>
-          )}
+            </Panel>
+            {latest && <Latest key={latest.id} item={latest} />}
+          </div>
         </>
       )}
     </>

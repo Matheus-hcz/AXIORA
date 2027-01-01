@@ -1,28 +1,18 @@
-/* AXIORA Design Tokens v1.0 — Instrumentação Biomédica Fosca */
+/* AXIORA Design Tokens v3.0 — Technical Cockpit Edition */
 :root {
-  /* Cores principais */
-  --axiora-carbon: #0E1012;
-  --axiora-graphite: #16191D;
-  --axiora-border: #262A30;
+  --axiora-obsidian: #090A0C;
+  --axiora-panel: #111317;
+  --axiora-line: #1E2228;
+  --axiora-line-strong: #2E343E;
   --axiora-paper: #F2EFE9;
   --axiora-text-primary: #F2EFE9;
-  --axiora-text-muted: #9AA0A6;
+  --axiora-text-muted: #8A919C;
   --axiora-signal: #E6482E;
 
-  /* Estados técnicos (não diagnósticos) */
-  --axiora-landmark-valid: #F2EFE9;
-  --axiora-landmark-active: #E6482E;
-  --axiora-landmark-low-vis: #6B7280;
-  --axiora-axis-line: #3A3F47;
-
-  /* Tipografia */
-  --axiora-font-display: 'Space Grotesk', 'Barlow Semi Condensed', system-ui, sans-serif;
+  --axiora-font-display: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --axiora-font-ui: 'Inter', system-ui, -apple-system, sans-serif;
   --axiora-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Geometria */
   --axiora-radius-sm: 4px;
   --axiora-radius-md: 6px;
-  --axiora-radius-lg: 8px;
-  --axiora-stroke-icon: 1.5px;
 }

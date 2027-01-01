@@ -27,3 +27,7 @@ playwright-report/
 supabase/.temp/
 supabase/.branches/
 !brand/logo/*.jpg
+!web/app/public/apple-touch-icon.png
+!web/app/public/icon-192.png
+!web/app/public/icon-512.png
+!web/app/public/og.jpg

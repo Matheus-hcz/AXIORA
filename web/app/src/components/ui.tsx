@@ -1,37 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router';
+import wordmarkDark from '../../../../brand/logo/axiora-wordmark-dark.svg';
+import wordmarkLight from '../../../../brand/logo/axiora-wordmark-light.svg';
 import { errorMessage } from '../lib/errors';
 import { Icon } from './Icon';
 
-/** Símbolo do kit (brand/logo/axiora-mark-dark.svg), sem o fundo e com a cor do texto. */
-function Mark() {
-  return (
-    <svg viewBox="60 32 136 180" width="29" height="38" aria-hidden="true">
-      <g stroke="currentColor" strokeWidth="5" strokeLinecap="square">
-        <path d="M128 40v14M100 46l7 12M156 46l-7 12M78 64l12 9M178 64l-12 9" />
-      </g>
-      <path d="M80 198L128 84l48 114" fill="none" stroke="currentColor" strokeWidth="18" strokeLinecap="square" />
-      <path d="M99 156h58" stroke="currentColor" strokeWidth="12" />
-      <circle cx="128" cy="84" r="20" fill="currentColor" />
-      <circle cx="128" cy="84" r="9" fill="var(--axiora-signal)" />
-    </svg>
-  );
-}
-
+/** Logomarca oficial, usada direto de brand/logo. Não redesenhar aqui. */
 export function Brand() {
-  return (
-    <span className="logo">
-      <Mark />
-      AXIORA
-    </span>
-  );
+  return <img className="logo" src={wordmarkLight} width={155} height={40} alt="AXIORA" />;
 }
 
 export function Logo({ to = '/' }: { to?: string }) {
   return (
     <Link to={to} className="logo" aria-label="AXIORA, início">
-      <Mark />
-      AXIORA
+      <img src={wordmarkDark} width={155} height={40} alt="" />
     </Link>
   );
 }
