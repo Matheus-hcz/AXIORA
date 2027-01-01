@@ -52,6 +52,8 @@ jobs:
         run: |
           key="$(npx --yes supabase@3.8.0 status -o env | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p')"
           test -n "$key"
-          VITE_SUPABASE_URL=http://127.0.0.1:54321 VITE_SUPABASE_PUBLISHABLE_KEY="$key" npm run build --prefix web/app
+          # O servidor de teste também lê este arquivo, para liberar o endereço local na CSP.
+          printf 'VITE_SUPABASE_URL=http://127.0.0.1:54321\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$key" > web/app/.env.local
+          npm run build --prefix web/app
       - name: Browser tests
         run: npm run e2e
