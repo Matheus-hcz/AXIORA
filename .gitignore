@@ -9,6 +9,9 @@ __pycache__/
 .ruff_cache/
 local-input/
 local-output/
+# Pesos de modelos
+*.task
+*.tflite
 *.mp4
 *.mov
 *.avi

@@ -12,14 +12,14 @@
 | `PL-01` | Monorepo, branches, templates e CI inicial | Ambos | **Base pronta** (`posturalab-v0.1-ready.zip`) | Criar org/repo no GitHub, ativar 2FA, escolher licença (`MIT` ou `Apache-2.0`) e dar push |
 | `PL-02` | Catálogo de métricas e contrato JSON v1 | Ambos | **Concluída** (`metric-catalog.md` + schema + 2 válidas + 4 inválidas + `test_contracts.py`) | Manter verde na CI |
 | `PL-03` | Demo web com fixtures sintéticas | B | **Demo + Scaffold React/TS/Vite prontos** (`web/app/`) | Rodar `npm install && npm run build` local e publicar na Vercel |
-| `PL-04` | Fonte webcam e arquivo de imagem | A | **Código pronto** (`capture/sources.py`) | Testar com webcam física e imagem real autorizada |
+| `PL-04` | Fonte webcam e arquivo de imagem | A | **Integrado à CLI** (`capture --webcam/--image`) | Testar com webcam física |
 | `PL-05` | Adaptador MediaPipe Pose Landmarker | A | **Código pronto** (`mediapipe_adapter.py`) | Testar localmente com modelo oficial `.task` e webcam real |
 | `PL-06` | Normalização e motor geométrico | A | **Concluída** (`metrics_engine.py`, 7/7 testes) | Apenas manter verde na CI |
 | `PL-07` | Protocolo e agregação estática + 1€ Filter | A | **Concluída** (`filtering_and_aggregation.py`, 6/6 testes) | Comparar mediana de coordenadas vs mediana de ângulos em vídeo real |
 | `PL-08` | Calibração física (Modo B) e altura (Modo C) | A | **Código pronto** (`scale_calibration.py`, testes verdes) | Integrar com UI de clique em imagem real (`PL-04`) |
 | `PL-09` | Migrações e Auth Supabase | B | **SQL pronto** (`20270101000000_init_posturalab.sql`) | Rodar `supabase start && supabase db reset` em Docker local |
 | `PL-10` | RLS e validação servidor | B | **Políticas + smoke test SQL prontos** (`supabase/tests/rls_smoke_test.sql`) | Rodar contra Supabase local |
-| `PL-11` | Exportador e validador Python (JSON) | A | **Concluída** (`cli.py`: `validate` + `capture --synthetic/--image`) | Testar `--image` com modelo oficial `.task` |
+| `PL-11` | Exportador e validador Python (JSON) | A | **Concluída** (`cli.py`: `validate` + `capture --synthetic/--image/--webcam`) | Manter verde na CI |
 | `PL-12` | Dashboard e visualização SVG | B | Protótipo na demo | Evoluir para `/app/assessments/:id` lendo dados reais da conta |
 | `PL-13` | Uploader autenticado (CLI → Supabase) | A | Pendente | Login interativo sem senha em argumento; reenvio idempotente por `client_capture_id` |
 | `PL-14` | Fluxo de avaliação e histórico | B | Pendente | Criar `/app/assessments/new` e `/app` |
