@@ -21,11 +21,11 @@
 | `PL-10` | RLS e validação servidor | B | **Concluída** (`supabase/tests/run.sh`) | Manter verde na CI |
 | `PL-11` | Exportador e validador Python (JSON) | A | **Concluída** (`cli.py`: `validate` + `capture --synthetic/--image/--webcam`) | Manter verde na CI |
 | `PL-12` | Dashboard e visualização SVG | B | **Concluída** (`/app`, `/app/assessments/:id`) | Revisar com capturas reais |
-| `PL-13` | Uploader autenticado (CLI → Supabase) | A | Pendente | Login interativo sem senha em argumento; reenvio idempotente por `client_capture_id` |
+| `PL-13` | Uploader autenticado (CLI → Supabase) | A | **Concluída** (`posturalab upload`) | Manter verde na CI |
 | `PL-14` | Fluxo de avaliação e histórico | B | **Concluída** (`/app/assessments/new`, `/app/history`) | Revisar com capturas reais |
 | `PL-15` | Comparador compatível | Ambos | **Concluída** (`comparator.py` e `/app/compare`) | Manter as duas versões iguais |
 | `PL-16` | Exportação JSON/CSV/PDF e exclusão | B | **Concluída** (inclui exclusão da conta) | Manter verde na CI |
-| `PL-17` | Integração E2E (CLI → Supabase → Web) | Ambos | **Web → Supabase pronto**, com duas contas isoladas (`web/app/e2e`) | Incluir o envio pela CLI quando o `PL-13` existir |
+| `PL-17` | Integração E2E (CLI → Supabase → Web) | Ambos | **Concluída**, com duas contas isoladas (`web/app/e2e`) | Manter verde na CI |
 | `PL-18` | Protocolo experimental (`V1`–`V4`) | A | **Protocolo + script c/ IC 95% prontos** (Zou 2013 + McGraw & Wong 1996) | Coletar piloto real, gerar com `repeatability_report.py` e publicar só os agregados em `benchmarks/results/` |
 | `PL-19` | Revisão de segurança, privacidade e a11y | Ambos | **Checklist pronto** (`docs/security-and-lgpd-checklist.md`) | Revisar e marcar itens antes do deploy |
 | `PL-20` | README final, vídeo e release `v1.0` | Ambos | `README.md` v0.1 pronto | Gravar vídeo de 60–120 s (dados sintéticos ou próprios autorizados) e criar tag |
