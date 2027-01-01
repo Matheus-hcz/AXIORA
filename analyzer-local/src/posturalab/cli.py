@@ -16,8 +16,9 @@ import json
 import pathlib
 import sys
 import uuid
-from datetime import datetime, timezone
-from typing import Any, Sequence
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from typing import Any
 
 from posturalab.capture.sources import load_image_rgb
 from posturalab.metrics.metrics_engine import Calibration, Landmark, ViewType, compute_metrics
@@ -100,7 +101,7 @@ def build_synthetic_payload(view_type: ViewType, width_px: int = 1280, height_px
         "schema_version": "1.0.0",
         "assessment_id": None,
         "client_capture_id": str(uuid.uuid4()),
-        "captured_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "captured_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "view_type": view_type,
         "protocol_version": "static-1.0",
         "source": "synthetic_fixture",
@@ -165,7 +166,10 @@ def _cmd_capture(args: argparse.Namespace) -> int:
             return 2
         rgb, width_px, height_px = load_image_rgb(args.image)
         _ = (width_px, height_px)
-        from posturalab.detectors.mediapipe_adapter import MediaPipePoseAdapter, build_assessment_payload
+        from posturalab.detectors.mediapipe_adapter import (
+            MediaPipePoseAdapter,
+            build_assessment_payload,
+        )
 
         adapter = MediaPipePoseAdapter(model_path=args.model, running_mode="IMAGE")
         try:

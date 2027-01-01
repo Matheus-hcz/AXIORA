@@ -7,8 +7,9 @@ sem depender de MediaPipe, YOLO, OpenCV UI ou Supabase.
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Literal, Mapping
+from typing import Literal
 
 ViewType = Literal["frontal", "lateral_left", "lateral_right"]
 SideType = Literal["none", "left", "right"]

@@ -15,10 +15,10 @@ from __future__ import annotations
 
 import math
 import statistics
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Mapping, Sequence
 
-from posturalab.metrics.metrics_engine import Landmark, VISIBILITY_MIN_THRESHOLD
+from posturalab.metrics.metrics_engine import VISIBILITY_MIN_THRESHOLD, Landmark
 
 MIN_VALID_FRAMES_WEBCAM = 15
 MIN_VALID_RATIO_WEBCAM = 0.80
@@ -169,7 +169,7 @@ def aggregate_static_window(
         )
 
     # Coleta todos os nomes presentes nos frames válidos
-    all_names = sorted({k for f in valid_frames for k in f.landmarks.keys()})
+    all_names = sorted({k for f in valid_frames for k in f.landmarks})
     aggregated: dict[str, Landmark] = {}
     dispersion: dict[str, float] = {}
 

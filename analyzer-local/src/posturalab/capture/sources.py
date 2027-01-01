@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import pathlib
 import time
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 
 
 def _require_cv2() -> Any:
@@ -87,7 +88,7 @@ def capture_webcam_frames(
 
             frame_rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
             height_px, width_px = int(frame_rgb.shape[0]), int(frame_rgb.shape[1])
-            timestamp_ms = int(round(elapsed * 1000.0))
+            timestamp_ms = round(elapsed * 1000.0)
             last_yield_t = now
             yield timestamp_ms, frame_rgb, width_px, height_px
     finally:

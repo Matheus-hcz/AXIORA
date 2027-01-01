@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 import unittest
 
 from posturalab.filtering.filtering_and_aggregation import (

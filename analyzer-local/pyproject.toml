@@ -11,7 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 mediapipe = ["mediapipe>=0.10", "opencv-python>=4.8", "numpy>=1.26"]
-dev = ["pytest>=8.0", "ruff>=0.5", "jsonschema>=4.20"]
+dev = ["pytest>=8.0", "ruff>=0.17,<0.18", "jsonschema>=4.20"]
 
 [project.scripts]
 posturalab = "posturalab.cli:main"
