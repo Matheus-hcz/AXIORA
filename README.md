@@ -32,3 +32,36 @@ source .venv/bin/activate
 python -m pip install -e ".[dev]"
 python -m unittest discover -s tests -v
 ```
+
+## Real capture (webcam or image)
+
+Install the vision dependencies and download the two official MediaPipe models
+(model weights are not versioned). Run from `analyzer-local/`:
+
+```bash
+python -m pip install -e ".[mediapipe]"
+mkdir models
+curl -L -o models/pose.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task
+curl -L -o models/person.tflite https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite
+
+posturalab capture --webcam --view frontal --delay 10 \
+  --model models/pose.task --person-model models/person.tflite \
+  --out local-output/frontal-1.json
+```
+
+Use `--image photo.jpg` instead of `--webcam` for a still image, and
+`posturalab capture --help` for all options. Frames stay in memory: only the JSON is written.
+
+Keep the full body in view and stand still. The default window is 5 s, and the first second is
+discarded. Each metric reports `temporal_sd`, which measures jitter inside the window, **not**
+measurement error.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Accepted and saved |
+| 1 | Rejected, nothing saved (second person, or body not visible) |
+| 2 | Usage, camera or file error |
+| 3 | Saved with status `retry`: too few valid frames, or wrong lateral view |
+| 130 | Cancelled |
+
+On Linux, if `libEGL.so.1` is missing: `sudo apt install libegl1 libgles2`.

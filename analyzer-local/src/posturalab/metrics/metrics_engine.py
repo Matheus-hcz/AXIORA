@@ -167,6 +167,24 @@ def _resolve_status(
     return "valid", None
 
 
+def has_orientation_mismatch(
+    view_type: ViewType,
+    landmarks: Mapping[str, Landmark],
+    mirrored: bool = False,
+) -> bool:
+    """True se nariz e orelha indicarem direção anterior oposta à da vista lateral (§1.2)."""
+    if view_type == "frontal":
+        return False
+    nose = landmarks.get("nose")
+    ear = landmarks.get("right_ear" if view_type == "lateral_right" else "left_ear")
+    if nose is None or ear is None or not (_in_frame(nose) and _in_frame(ear)):
+        return False
+    anterior_sign = 1.0 if view_type == "lateral_right" else -1.0
+    if mirrored:
+        anterior_sign = -anterior_sign
+    return (nose.x - ear.x) * anterior_sign < 0
+
+
 def compute_metrics(
     view_type: ViewType,
     landmarks: Mapping[str, Landmark],
@@ -294,16 +312,11 @@ def compute_metrics(
         side: SideType = "right" if view_type == "lateral_right" else "left"
         anterior_sign = 1.0 if view_type == "lateral_right" else -1.0
 
-        # Checagem opcional de orientação se nariz estiver visível
-        orient_warn: str | None = None
-        if "nose" in landmarks and f"{side}_ear" in landmarks:
-            nose_lm, ear_lm = landmarks["nose"], landmarks[f"{side}_ear"]
-            if _in_frame(nose_lm) and _in_frame(ear_lm):
-                dx_ne = to_cartesian_px(nose_lm, width_px, height_px, mirrored).x - to_cartesian_px(
-                    ear_lm, width_px, height_px, mirrored
-                ).x
-                if dx_ne * anterior_sign < 0:
-                    orient_warn = "VIEW_ORIENTATION_MISMATCH"
+        orient_warn = (
+            "VIEW_ORIENTATION_MISMATCH"
+            if has_orientation_mismatch(view_type, landmarks, mirrored)
+            else None
+        )
 
         # 1) head_shoulder_angle & head_shoulder_offset
         ok, err, marg = _check_landmarks(landmarks, (f"{side}_ear", f"{side}_shoulder"))

@@ -18,7 +18,14 @@ import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from posturalab.metrics.metrics_engine import VISIBILITY_MIN_THRESHOLD, Landmark
+from posturalab.metrics.metrics_engine import (
+    VISIBILITY_MIN_THRESHOLD,
+    Calibration,
+    Landmark,
+    SideType,
+    ViewType,
+    compute_metrics,
+)
 
 MIN_VALID_FRAMES_WEBCAM = 15
 MIN_VALID_RATIO_WEBCAM = 0.80
@@ -110,6 +117,7 @@ class AggregationResult:
     landmarks: dict[str, Landmark]
     warnings: list[str]
     dispersion_xy_px_note: dict[str, float]
+    valid_frames: tuple[FrameSample, ...] = ()
 
 
 def aggregate_static_window(
@@ -212,4 +220,28 @@ def aggregate_static_window(
         landmarks=aggregated,
         warnings=warnings,
         dispersion_xy_px_note=dispersion,
+        valid_frames=tuple(valid_frames),
     )
+
+
+def metric_temporal_sds(
+    frames: Sequence[FrameSample],
+    view_type: ViewType,
+    width_px: int,
+    height_px: int,
+    mirrored: bool = False,
+    calibration: Calibration | None = None,
+) -> dict[tuple[str, SideType], float]:
+    """Desvio-padrão amostral de cada métrica entre os frames, por `(id, side)`.
+
+    Mede a oscilação dentro da janela, não o erro nem a repetibilidade entre capturas.
+    Métricas com menos de 2 valores ficam de fora.
+    """
+    values: dict[tuple[str, SideType], list[float]] = {}
+    for frame in frames:
+        for metric in compute_metrics(
+            view_type, frame.landmarks, width_px, height_px, mirrored, calibration
+        ):
+            if metric["value"] is not None:
+                values.setdefault((metric["id"], metric["side"]), []).append(metric["value"])
+    return {key: statistics.stdev(vals) for key, vals in values.items() if len(vals) >= 2}

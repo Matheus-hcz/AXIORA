@@ -5,8 +5,13 @@ Subcomandos:
   Valida um payload `AssessmentView v1` contra o JSON Schema Draft 2020-12.
 - `posturalab capture --synthetic --view <vista> --out <arquivo.json>`
   Gera um JSON sintético válido sem câmera nem modelo `.task` (útil para CI/onboarding).
-- `posturalab capture --image <img.jpg> --model <pose.task> --view <vista> --out <arquivo.json>`
-  Processa uma imagem local via MediaPipe Pose Landmarker (nenhuma mídia é gravada ou enviada).
+- `posturalab capture --webcam --model <pose.task> --person-model <person.tflite> --view <vista> --out <arquivo.json>`
+  Mede uma janela estática da webcam.
+- `posturalab capture --image <img.jpg> --model ... --person-model ... --view <vista> --out <arquivo.json>`
+  Mede uma imagem local.
+
+Nenhuma mídia é gravada ou enviada. Códigos de saída de `capture`: 0 aceita; 1 rejeitada
+(nada é salvo); 2 erro de uso, câmera ou arquivo; 3 salva, mas precisa ser repetida; 130 cancelada.
 """
 
 from __future__ import annotations
@@ -15,13 +20,23 @@ import argparse
 import json
 import pathlib
 import sys
+import time
 import uuid
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
+from dataclasses import replace
 from datetime import UTC, datetime
+from importlib.metadata import version
 from typing import Any
 
-from posturalab.capture.sources import load_image_rgb
+from posturalab.capture.sources import capture_webcam_frames, load_image_rgb
 from posturalab.metrics.metrics_engine import Calibration, Landmark, ViewType, compute_metrics
+
+ENGINE_VERSION = version("posturalab-analyzer")
+
+# Janela do protocolo: 3–5 s, descartando 1 s inicial de acomodação (validation-protocol.md, §2.3)
+WEBCAM_SETTLE_MS = 1000
+MIN_WEBCAM_DURATION_S = 3.0
+MAX_WEBCAM_DURATION_S = 30.0
 
 DEFAULT_SCHEMA_PATH = (
     pathlib.Path(__file__).resolve().parents[3]
@@ -35,7 +50,7 @@ def _load_validator(schema_path: pathlib.Path | None = None) -> Any:
         import jsonschema  # type: ignore
     except ImportError as exc:
         raise RuntimeError(
-            "Dependência 'jsonschema' não instalada. Instale com `pip install .[dev]`."
+            "Dependência 'jsonschema' não instalada. Instale com `pip install -e .`."
         ) from exc
 
     path = schema_path or DEFAULT_SCHEMA_PATH
@@ -115,7 +130,7 @@ def build_synthetic_payload(view_type: ViewType, width_px: int = 1280, height_px
             "name": "synthetic",
             "model_variant": "fixture",
             "model_version": "1.0.0",
-            "engine_version": "0.1.2",
+            "engine_version": ENGINE_VERSION,
         },
         "calibration": {
             "method": "none",
@@ -154,41 +169,94 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     return 0
 
 
+def _print_summary(payload: dict[str, Any]) -> None:
+    quality = payload["quality"]
+    print(f"Frames válidos: {quality['frames_valid']} de {quality['frames_total']}")
+    for metric in payload["metrics"]:
+        if metric["value"] is None:
+            continue
+        side = "" if metric["side"] == "none" else f" ({metric['side']})"
+        sd = "" if metric["temporal_sd"] is None else f" · SD {metric['temporal_sd']:.2f}"
+        note = "" if metric["reason"] is None else f" · {metric['reason']}"
+        print(f"  {metric['id']}{side}: {metric['value']:.2f} {metric['unit']}{sd}{note}")
+
+
+def _countdown(seconds: int) -> None:
+    for remaining in range(seconds, 0, -1):
+        print(f"Posicione-se: {remaining}...", flush=True)
+        time.sleep(1)
+
+
+def _capture_real(args: argparse.Namespace) -> dict[str, Any]:
+    """Processa imagem ou webcam em memória e devolve o payload."""
+    from posturalab.detectors.mediapipe_adapter import (
+        MediaPipePersonDetector,
+        MediaPipePoseAdapter,
+        build_assessment_payload,
+    )
+
+    for flag, path in (("--model", args.model), ("--person-model", args.person_model)):
+        if not path:
+            raise ValueError(f"informe {flag} (veja 'Real capture' no README).")
+        if not pathlib.Path(path).is_file():
+            raise FileNotFoundError(f"modelo não encontrado em {flag}: {path}")
+
+    # Modo IMAGE: cada frame é independente, sem a suavização nativa do MediaPipe.
+    pose = MediaPipePoseAdapter(model_path=args.model, running_mode="IMAGE")
+    people = MediaPipePersonDetector(model_path=args.person_model)
+    try:
+        pose.load()
+        people.load()
+        source: Iterable[tuple[int, Any, int, int]]
+        if args.webcam:
+            _countdown(args.delay)
+            print("\aCapturando: fique parado.", flush=True)
+            # `mirrored` descreve a imagem recebida; não inverter de novo aqui.
+            source = capture_webcam_frames(
+                camera_index=args.camera_index, duration_s=args.duration
+            )
+        else:
+            source = [(0, *load_image_rgb(args.image))]
+        frames = [
+            replace(pose.estimate(rgb, timestamp_ms), person_count=people.count(rgb))
+            for timestamp_ms, rgb, _, _ in source
+        ]
+        if args.webcam:
+            print("\aCaptura encerrada.", flush=True)
+    finally:
+        pose.close()
+        people.close()
+
+    return build_assessment_payload(
+        frames=frames,
+        view_type=args.view,
+        source="webcam" if args.webcam else "image_file",
+        mirrored=args.mirrored,
+        drop_initial_ms=WEBCAM_SETTLE_MS if args.webcam else 0,
+        engine_version=ENGINE_VERSION,
+    )
+
+
 def _cmd_capture(args: argparse.Namespace) -> int:
     out_path = pathlib.Path(args.out)
     schema_path = pathlib.Path(args.schema) if args.schema else None
 
     if args.synthetic:
         payload = build_synthetic_payload(args.view)
-    elif args.image:
-        if not args.model:
-            print("Erro: informe --model <pose_landmarker.task> para processar imagem real.", file=sys.stderr)
-            return 2
-        rgb, width_px, height_px = load_image_rgb(args.image)
-        _ = (width_px, height_px)
-        from posturalab.detectors.mediapipe_adapter import (
-            MediaPipePoseAdapter,
-            build_assessment_payload,
-        )
-
-        adapter = MediaPipePoseAdapter(model_path=args.model, running_mode="IMAGE")
-        try:
-            frame = adapter.estimate(rgb, timestamp_ms=0)
-        finally:
-            adapter.close()
-        if frame is None:
-            print("Erro: nenhuma pose detectada na imagem informada.", file=sys.stderr)
-            return 1
-        payload = build_assessment_payload(
-            frames=[frame],
-            view_type=args.view,
-            source="image_file",
-            mirrored=bool(args.mirrored),
-            engine_version="0.1.2",
-        )
     else:
-        print("Erro: use --synthetic ou --image <caminho>.", file=sys.stderr)
-        return 2
+        from posturalab.detectors.mediapipe_adapter import CaptureRejectedError
+
+        try:
+            payload = _capture_real(args)
+        except CaptureRejectedError as exc:
+            print(f"Captura rejeitada, nada foi salvo: {exc}", file=sys.stderr)
+            return 1
+        except (OSError, RuntimeError, ValueError) as exc:
+            print(f"Erro: {exc}", file=sys.stderr)
+            return 2
+        except KeyboardInterrupt:
+            print("Captura cancelada, nada foi salvo.", file=sys.stderr)
+            return 130
 
     errors = validate_payload(payload, schema_path=schema_path)
     if errors:
@@ -199,8 +267,32 @@ def _cmd_capture(args: argparse.Namespace) -> int:
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if not args.synthetic:
+        _print_summary(payload)
     print(f"Salvo e validado: {out_path}")
+    if payload["quality"]["status"] == "retry":
+        reasons = ", ".join(w for w in payload["quality"]["warnings"] if w != "UNCALIBRATED")
+        print(f"Repita a captura: qualidade insuficiente ({reasons}).", file=sys.stderr)
+        return 3
+    if "HIGH_TEMPORAL_DISPERSION" in payload["quality"]["warnings"]:
+        print("Houve movimento durante a captura; considere repetir.", file=sys.stderr)
     return 0
+
+
+def _duration(text: str) -> float:
+    value = float(text)
+    if not MIN_WEBCAM_DURATION_S <= value <= MAX_WEBCAM_DURATION_S:
+        raise argparse.ArgumentTypeError(
+            f"use de {MIN_WEBCAM_DURATION_S:g} a {MAX_WEBCAM_DURATION_S:g} segundos"
+        )
+    return value
+
+
+def _non_negative_int(text: str) -> int:
+    value = int(text)
+    if value < 0:
+        raise argparse.ArgumentTypeError("use um inteiro maior ou igual a zero")
+    return value
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -218,10 +310,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_cap = sub.add_parser("capture", help="Executa captura offline e exporta JSON validado.")
     p_cap.add_argument("--view", choices=["frontal", "lateral_left", "lateral_right"], required=True)
     p_cap.add_argument("--out", required=True, help="Caminho de saída do JSON validado.")
-    p_cap.add_argument("--synthetic", action="store_true", help="Gera payload sintético (sem câmera/modelo).")
-    p_cap.add_argument("--image", default=None, help="Caminho de imagem local.")
-    p_cap.add_argument("--model", default=None, help="Caminho do modelo MediaPipe .task.")
-    p_cap.add_argument("--mirrored", action="store_true", help="Marca a captura como espelhada.")
+    origin = p_cap.add_mutually_exclusive_group(required=True)
+    origin.add_argument("--synthetic", action="store_true", help="Gera payload sintético (sem câmera/modelo).")
+    origin.add_argument("--image", default=None, help="Caminho de imagem local.")
+    origin.add_argument("--webcam", action="store_true", help="Captura uma janela estática da webcam.")
+    p_cap.add_argument("--model", default=None, help="Modelo MediaPipe Pose Landmarker (.task).")
+    p_cap.add_argument("--person-model", default=None, help="Modelo MediaPipe Object Detector (.tflite), usado para recusar mais de uma pessoa.")
+    p_cap.add_argument("--camera-index", type=_non_negative_int, default=0, help="Índice da webcam (padrão: 0).")
+    p_cap.add_argument("--duration", type=_duration, default=5.0, help="Duração em segundos, incluindo 1 s inicial descartado (padrão: 5).")
+    p_cap.add_argument("--delay", type=_non_negative_int, default=5, help="Contagem regressiva em segundos antes da captura (padrão: 5).")
+    p_cap.add_argument("--mirrored", action="store_true", help="Informa que a imagem ou a câmera já entrega a cena espelhada.")
     p_cap.add_argument("--schema", default=None, help="Caminho alternativo do JSON Schema.")
     p_cap.set_defaults(func=_cmd_capture)
 

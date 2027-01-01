@@ -221,6 +221,10 @@ Códigos fechados recomendados para `reason` (em métricas) e `quality.warnings`
 | `INVALID_GEOMETRY` | Ex.: `p_x(left_shoulder) <= p_x(right_shoulder)` em vista frontal | Alertar possível troca L/R ou rotação severa |
 | `EXTREME_VALUE` | Resultado fora da faixa operacional esperada | Exibir sem ocultar, destacando para conferência |
 
+**Mais de uma pessoa:** frames com mais de uma pessoa não entram nas medidas. Acima de 20% da janela (ou em imagem única), a captura é rejeitada e nenhum JSON é gerado. A contagem usa um detector de pessoas separado, pois o Pose Landmarker não detecta a segunda pessoa de forma confiável.
+
+**`temporal_sd`:** desvio-padrão amostral da métrica calculada em cada frame válido. O `value` continua vindo da mediana das coordenadas.
+
 ---
 
 ## 6. Regras de compatibilidade para comparação (`PL-15`)
