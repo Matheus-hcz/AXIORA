@@ -26,7 +26,7 @@
 | `PL-15` | Comparador compatível | Ambos | **Lógica pronta** (`comparator.py`, testes verdes) | Conectar à UI `/app` quando React/Supabase subir |
 | `PL-16` | Exportação JSON/CSV/PDF e exclusão | B | JSON/CSV prontos na demo | Adicionar relatório PDF descritivo no browser e exclusão em cascata |
 | `PL-17` | Integração E2E (CLI → Supabase → Web) | Ambos | Pendente | Testar fluxo completo com 2 usuários isolados |
-| `PL-18` | Protocolo experimental (`V1`–`V4`) | A | **Protocolo + script c/ IC 95% prontos** (Zou 2013 + McGraw & Wong 1996) | Coletar piloto real e publicar em `benchmarks/results/` |
+| `PL-18` | Protocolo experimental (`V1`–`V4`) | A | **Protocolo + script c/ IC 95% prontos** (Zou 2013 + McGraw & Wong 1996) | Coletar piloto real, gerar com `repeatability_report.py` e publicar só os agregados em `benchmarks/results/` |
 | `PL-19` | Revisão de segurança, privacidade e a11y | Ambos | **Checklist pronto** (`docs/security-and-lgpd-checklist.md`) | Revisar e marcar itens antes do deploy |
 | `PL-20` | README final, vídeo e release `v1.0` | Ambos | `README.md` v0.1 pronto | Gravar vídeo de 60–120 s (dados sintéticos ou próprios autorizados) e criar tag |
 
