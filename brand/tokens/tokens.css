@@ -1,11 +1,21 @@
-/* AXIORA Design Tokens v3.0 — Technical Cockpit Edition */
+/* AXIORA Design Tokens v4.0 — Goniometer Editorial Edition */
 :root {
   --axiora-obsidian: #090A0C;
-  --axiora-panel: #111317;
+  --axiora-surface-0: #0D0F13;
+  --axiora-panel: #12151A;
+  --axiora-panel-raised: #181C23;
+  --axiora-panel-hover: #1E232C;
   --axiora-line: #1E2228;
   --axiora-line-strong: #2E343E;
+
   --axiora-paper: #F2EFE9;
+  --axiora-paper-alt: #EAE5DC;
+  --axiora-paper-line: #D4CEC2;
+  --axiora-paper-ink: #0E1012;
+  --axiora-paper-muted: #525760;
+
   --axiora-text-primary: #F2EFE9;
+  --axiora-text-secondary: #B8BEC8;
   --axiora-text-muted: #8A919C;
   --axiora-signal: #E6482E;
 
@@ -14,5 +24,7 @@
   --axiora-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --axiora-radius-sm: 4px;
-  --axiora-radius-md: 6px;
+  --axiora-radius-md: 8px;
+  --axiora-radius-lg: 12px;
+  --axiora-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
