@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
 import { test } from './helpers';
 
-test('a página inicial leva à demonstração, que não fala com o servidor', async ({ page }) => {
+test('a página inicial leva à demonstração, que não fala com o servidor', async ({ page, isMobile }) => {
   const external: string[] = [];
   page.on('request', (r) => {
     if (!r.url().startsWith('http://localhost:4173') && !r.url().startsWith('data:')) external.push(r.url());
@@ -15,6 +15,12 @@ test('a página inicial leva à demonstração, que não fala com o servidor', a
   await expect(page.getByRole('img', { name: /vista lateral direita/ })).toBeVisible();
   await page.getByRole('button', { name: 'Comparar 2 e 3' }).click();
   await expect(page.getByRole('columnheader', { name: /Diferença/ })).toBeVisible();
+  if (isMobile) {
+    // A coluna da diferença cabe na tela, sem rolar a tabela para o lado.
+    await page.setViewportSize({ width: 360, height: 740 });
+    const box = (await page.getByRole('columnheader', { name: /Diferença/ }).boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+  }
 
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Baixar CSV' }).click();

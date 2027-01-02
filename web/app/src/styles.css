@@ -825,6 +825,7 @@ thead th {
 tbody th { font-weight: 500; font-size: 0.92rem; color: var(--paper); }
 th small, td small { display: block; margin-top: 2px; font-weight: 400; }
 .num { text-align: right; white-space: nowrap; font-family: var(--mono); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+thead .num { font-size: 0.72rem; }
 .delta { font-weight: 500; color: var(--paper); }
 .comparison tr.is-shown .delta { color: var(--signal); }
 .comparison td.num:not(.delta) { color: var(--muted); }
@@ -948,6 +949,12 @@ table button:hover, table button[aria-pressed='true'] { text-decoration-color: v
   .row-main { flex-basis: 80%; }
   .row-chips { order: 3; flex-basis: 100%; justify-content: flex-start; }
   .pickers { grid-template-columns: minmax(0, 1fr); }
+  /* As quatro colunas cabem na tela: a diferença não pode ficar escondida. */
+  .comparison th, .comparison td { padding-inline: 5px; }
+  .comparison thead th { white-space: normal; letter-spacing: 0.02em; }
+  .comparison td.num { font-size: 0.8rem; }
+  .comparison .panel th:first-child { padding-left: 14px; }
+  .comparison .panel td:last-child, .comparison .panel th:last-child { padding-right: 14px; }
   .kpis { grid-template-columns: 1fr 1fr; }
   .kpis > div:nth-child(3) { grid-column: 1 / -1; border: 0; border-top: 1px solid var(--line); }
   .command { flex-direction: column; align-items: stretch; }
