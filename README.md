@@ -135,3 +135,9 @@ apply only to the computer they ran on and say nothing about measurement error. 
 it times only the geometry engine.
 
 On Linux, if `libEGL.so.1` is missing: `sudo apt install libegl1 libgles2`.
+
+## Autor
+
+Criado por [**Matheus Henrique Cruz**](https://github.com/Matheus-hcz).
+
+Copyright © 2027 Matheus Henrique Cruz. Distribuído sob a licença Apache-2.0.

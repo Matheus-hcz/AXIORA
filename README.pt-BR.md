@@ -60,3 +60,9 @@ Use a chave pública, nunca a secreta. A página de cada avaliação mostra esse
 Para somar capturas a uma avaliação que já existe, troque `--new` por `--assessment <endereço dela no site>`.
 
 [Como contribuir](CONTRIBUTING.md) · [Segurança](SECURITY.md)
+
+## Autor
+
+Criado por [**Matheus Henrique Cruz**](https://github.com/Matheus-hcz).
+
+Copyright © 2027 Matheus Henrique Cruz. Distribuído sob a licença Apache-2.0.
