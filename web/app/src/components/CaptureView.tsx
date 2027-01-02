@@ -95,7 +95,7 @@ export function CaptureView({ capture }: { capture: AssessmentViewV1 }) {
       </Panel>
 
       <div className="capture-side">
-        <Panel title="Visibilidade dos pontos" sub="Confiança do detector, de 0 a 1">
+        <Panel title="Visibilidade dos pontos" sub="Confiança do detector, de 0 a 1 (corte em 0,70)">
           <ul className="bars">
             {sortLandmarks(capture.landmarks).map(([name, p]) => (
               <li key={name} className={p.visibility !== null && p.visibility < 0.7 ? 'bar-low' : undefined}>
@@ -103,6 +103,7 @@ export function CaptureView({ capture }: { capture: AssessmentViewV1 }) {
                 <svg viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
                   <rect width="100" height="6" />
                   <rect width={(p.visibility ?? 0) * 100} height="6" className="bar-on" />
+                  <line x1="70" y1="0" x2="70" y2="6" className="bar-threshold" />
                 </svg>
                 <strong>{p.visibility === null ? '—' : visibility.format(p.visibility)}</strong>
               </li>

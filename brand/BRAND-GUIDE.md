@@ -1,4 +1,4 @@
-# Manual de Identidade Visual — AXIORA (`v3.0 · Technical Cockpit`)
+# Manual de Identidade Visual — AXIORA (`v4.0 · Goniometer Editorial`)
 
 > **Intelligence in every movement.**  
 > Estética de instrumentação biomédica e design industrial suíço: **fosca, geométrica, precisa e sem estética genérica de IA**.
@@ -19,10 +19,15 @@ Os SVGs são traçados das duas imagens oficiais. Não redesenhar, simplificar n
 | Token | Hex | Uso |
 |---|---|---|
 | Obsidian | `#090A0C` | Fundo principal |
-| Panel | `#111317` | Painéis do cockpit |
+| Surface 0 | `#0D0F13` | Superfície entre o fundo e os painéis |
+| Panel | `#12151A` | Painéis |
+| Panel raised / hover | `#181C23` / `#1E232C` | Painel elevado e estado de foco do mouse |
 | Hairline | `#1E2228` | Divisórias `1px` e grade |
 | Hairline forte | `#2E343E` | Contorno de painéis |
 | Lab Paper | `#F2EFE9` | Texto, PDF e fundo claro |
+| Lab Paper alt / linha | `#EAE5DC` / `#D4CEC2` | Variação e divisórias nas faixas claras |
+| Paper ink / muted | `#0E1012` / `#525760` | Texto nas faixas claras |
+| Texto secundário | `#B8BEC8` | Texto de apoio no fundo escuro |
 | Neutral | `#8A919C` | Rótulos secundários |
 | Signal | `#E6482E` | Pivô, medida desenhada, curva ativa, seleção e foco |
 
