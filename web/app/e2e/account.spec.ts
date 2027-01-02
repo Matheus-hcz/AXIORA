@@ -124,3 +124,24 @@ test('área da conta exige login e volta para a página pedida', async ({ page }
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page).toHaveURL(/\/app\/history$/);
 });
+
+test('relatório legível e menu no rodapé do celular', async ({ page }) => {
+  await signUp(page);
+  await page.getByRole('link', { name: 'Criar avaliação' }).click();
+  await page.getByLabel(/Nome da avaliação/).fill('P03');
+  await page.locator('input[type=file]').setInputFiles(DEMO_FILES.first);
+  await page.getByRole('button', { name: 'Criar com 1 captura' }).click();
+  await page.getByRole('link', { name: 'Relatório PDF' }).click();
+
+  // O nome da medida usa a tinta do papel, não a cor clara do tema escuro.
+  const ink = await page.locator('.sheet').evaluate((el) => getComputedStyle(el).color);
+  await expect(page.locator('.sheet tbody th').first()).toHaveCSS('color', ink);
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.getByRole('link', { name: 'Voltar' }).click();
+  await expect(page.getByRole('heading', { name: 'P03' })).toBeVisible();
+  const nav = (await page.locator('.topbar nav').boundingBox())!;
+  expect(Math.round(nav.y + nav.height)).toBe(740);
+  await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+});

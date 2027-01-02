@@ -470,6 +470,9 @@ input::placeholder { color: var(--muted); opacity: 0.85; }
   letter-spacing: 0.06em; text-transform: uppercase;
 }
 
+.ticks li { position: relative; padding: 8px 0 8px 28px; }
+.ticks li::before { content: ''; position: absolute; left: 2px; top: 1.25em; width: 14px; height: 2px; background: var(--muted); }
+
 /* Manifesto de escopo (no Lab Paper) */
 .crosses {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -888,6 +891,8 @@ table button:hover, table button[aria-pressed='true'] { text-decoration-color: v
 .sheet-body { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 24px; align-items: start; }
 .sheet small, .sheet thead th, .sheet figcaption { color: #4a4f57; }
 .sheet th, .sheet td { padding: 7px 6px; border-color: #c9c5bd; }
+.sheet thead th { background: none; }
+.sheet tbody th { color: var(--ink); }
 .sheet > footer { padding-top: 10px; border-top: 1px solid #c9c5bd; font-weight: 600; }
 .sheet .skeleton { background: none; }
 .sheet .sk-grid { stroke: #e2ddd3; }
@@ -915,7 +920,8 @@ table button:hover, table button[aria-pressed='true'] { text-decoration-color: v
   .flow-steps li, .flow-steps li + li { padding: 24px 0; border-right: 0; border-bottom: 1px solid var(--paper-line); }
   .flow-steps li:last-child { border-bottom: 0; }
   .closing { flex-direction: column; align-items: flex-start; }
-  .topbar { display: flex; justify-content: space-between; padding: 8px 16px; }
+  /* backdrop-filter prenderia o menu fixo dentro da barra, no topo da tela. */
+  .topbar { display: flex; justify-content: space-between; padding: 8px 16px; background: rgb(9 10 12 / 0.96); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .topbar nav {
     position: fixed; inset: auto 0 0; z-index: 25; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0;
     padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--line-strong); border-radius: 0;
@@ -950,6 +956,7 @@ table button:hover, table button[aria-pressed='true'] { text-decoration-color: v
   .settings > section > :not(h2) { grid-column: 1; }
   .sheet { padding: 20px; }
   .sheet-body { grid-template-columns: 1fr; }
+  .sheet-body .skeleton { max-width: 220px; margin: 0 auto; }
 }
 
 @media (prefers-reduced-motion: reduce) {
